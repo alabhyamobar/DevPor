@@ -128,11 +128,45 @@ button.learn-more:active::before {
 
 @keyframes runner-breathe {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 8px 28px rgba(16, 185, 129, 0.35);
+    box-shadow:
+      0 0 0 0 rgba(255, 77, 90, 0.5),
+      0 10px 26px rgba(0, 0, 0, 0.65),
+      0 4px 18px rgba(255, 77, 90, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.14), 0 10px 36px rgba(16, 185, 129, 0.55);
+    box-shadow:
+      0 0 0 7px rgba(255, 77, 90, 0.14),
+      0 12px 34px rgba(0, 0, 0, 0.72),
+      0 6px 26px rgba(255, 94, 108, 0.55);
   }
+}
+
+/* Sculpted 3D moon-crater concave well: raised outer rim + deep top-left inner shadow + lit bottom-right inner curve */
+.crater-shell {
+  background: linear-gradient(145deg, #2b1822 0%, #1c1620 48%, #3c1826 100%);
+  border: 1.5px solid rgba(255, 133, 143, 0.42);
+}
+
+.crater-well {
+  background: radial-gradient(
+    circle at 70% 70%,
+    #ff7585 0%,
+    #e63950 38%,
+    #9b1933 74%,
+    #4c0d1e 100%
+  );
+  box-shadow:
+    inset 5px 6px 12px rgba(10, 3, 8, 0.82),
+    inset 2px 2px 4px rgba(0, 0, 0, 0.88),
+    inset -4px -4px 10px rgba(255, 160, 174, 0.48),
+    inset -1.5px -1.5px 3px rgba(255, 224, 230, 0.62),
+    0 1px 2px rgba(255, 150, 165, 0.35);
+}
+
+.crater-well:active {
+  box-shadow:
+    inset 7px 8px 15px rgba(8, 2, 6, 0.92),
+    inset -3px -3px 8px rgba(255, 140, 156, 0.35);
 }
 
 .runner-radar-1 {

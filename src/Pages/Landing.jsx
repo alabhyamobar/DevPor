@@ -16,6 +16,7 @@ const MOBILE_SCROLL_FRAMES = 192; // mobile_webp50
 
 const WINDOW_BEHIND = 14;
 const WINDOW_AHEAD = 26;
+const INITIAL_READY_SCROLL_FRAMES = 24;
 const EVICT_MARGIN = 4;
 const FETCH_CONCURRENCY = 6;
 
@@ -56,7 +57,10 @@ const closeFrame = (frame) => {
 const Landing = ({ onReady }) => {
   const canvasRef = useRef(null);
   const onReadyRef = useRef(onReady);
-  onReadyRef.current = onReady;
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   const [button, setButton] = useState(false);
   const [boot, setBoot] = useState(false);
@@ -329,9 +333,9 @@ const Landing = ({ onReady }) => {
       }
     };
 
-    // Background prefetch pipeline for all scroll frames (bounded concurrency)
-    const prefetchScrollFrames = async () => {
-      let nextIdx = 0;
+    // Background prefetch pipeline for remaining scroll frames (bounded concurrency)
+    const prefetchScrollFrames = async (startFrom = 0) => {
+      let nextIdx = startFrom;
       const worker = async () => {
         while (!disposed && nextIdx < scrollTotal) {
           const idx = nextIdx++;
@@ -355,55 +359,92 @@ const Landing = ({ onReady }) => {
       await Promise.all(workers);
     };
 
-    // Priority boot loader: paint frame 0 immediately, load idle loop, then prefetch scroll frames
+    const waitTwoFrames = () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+
+    // Priority boot loader: paint frame 0 immediately, decode idle loop + initial scroll buffer,
+    // then signal onReady so PrimaryLoading syncs its reveal with real canvas readiness.
     const bootstrapFrames = async () => {
-      if (hasIdleLoop) {
-        const loadIdleFrame = async (idx) => {
-          try {
-            const res = await fetch(getIdleSrc(idx), { signal });
-            if (!res.ok || disposed) return;
-            const blob = await res.blob();
-            if (disposed) return;
-            const bmp = await decodeBlob(blob);
-            if (disposed) {
-              closeFrame(bmp);
-              return;
+      const initialScrollCount = Math.min(INITIAL_READY_SCROLL_FRAMES, scrollTotal);
+      try {
+        if (hasIdleLoop) {
+          const loadIdleFrame = async (idx) => {
+            try {
+              const res = await fetch(getIdleSrc(idx), { signal });
+              if (!res.ok || disposed) return;
+              const blob = await res.blob();
+              if (disposed) return;
+              const bmp = await decodeBlob(blob);
+              if (disposed) {
+                closeFrame(bmp);
+                return;
+              }
+              idleBitmaps[idx] = bmp;
+              if (idx === 0 && mode === "idle") {
+                drawBitmap(bmp, true);
+              }
+            } catch {
+              // Aborted on unmount
             }
-            idleBitmaps[idx] = bmp;
-            if (idx === 0 && mode === "idle") {
-              drawBitmap(bmp, true);
+          };
+
+          // Load frame 0 first for instant first paint, then remaining idle frames in parallel
+          await loadIdleFrame(0);
+          if (disposed) return;
+
+          startIdleLoop(0);
+
+          let idleNext = 1;
+          const idleWorkers = Array.from({ length: FETCH_CONCURRENCY }, async () => {
+            while (!disposed && idleNext < IDLE_FRAME_COUNT) {
+              await loadIdleFrame(idleNext++);
             }
-          } catch {
-            // Aborted on unmount
+          });
+          await Promise.all(idleWorkers);
+          if (disposed) return;
+
+          // Pre-decode the first 24 scroll frames so the very first scroll is 100% instant
+          let scrollNext = 0;
+          const scrollWarmWorkers = Array.from(
+            { length: FETCH_CONCURRENCY },
+            async () => {
+              while (!disposed && scrollNext < initialScrollCount) {
+                await ensureScrollBitmap(scrollNext++);
+              }
+            },
+          );
+          await Promise.all(scrollWarmWorkers);
+        } else {
+          // Mobile: load and paint scroll frame 0 immediately, then warm initial scroll buffer
+          const firstBmp = await ensureScrollBitmap(0);
+          if (firstBmp && !disposed) {
+            drawBitmap(firstBmp, true);
           }
-        };
-
-        // Load frame 0 first for instant first paint, then remaining idle frames in parallel
-        await loadIdleFrame(0);
-        if (disposed) return;
-
-        startIdleLoop(0);
-
-        let idleNext = 1;
-        const idleWorkers = Array.from({ length: FETCH_CONCURRENCY }, async () => {
-          while (!disposed && idleNext < IDLE_FRAME_COUNT) {
-            await loadIdleFrame(idleNext++);
-          }
-        });
-        await Promise.all(idleWorkers);
-        if (disposed) return;
-        onReadyRef.current?.();
-      } else {
-        // Mobile: load and paint scroll frame 0 immediately
-        const firstBmp = await ensureScrollBitmap(0);
-        if (firstBmp && !disposed) {
-          drawBitmap(firstBmp, true);
+          let scrollNext = 1;
+          const scrollWarmWorkers = Array.from(
+            { length: FETCH_CONCURRENCY },
+            async () => {
+              while (!disposed && scrollNext < initialScrollCount) {
+                await ensureScrollBitmap(scrollNext++);
+              }
+            },
+          );
+          await Promise.all(scrollWarmWorkers);
         }
-        if (!disposed) onReadyRef.current?.();
+
+        if (!disposed) {
+          await waitTwoFrames();
+        }
+      } finally {
+        if (!disposed) {
+          onReadyRef.current?.();
+        }
       }
 
       if (!disposed) {
-        prefetchScrollFrames();
+        prefetchScrollFrames(initialScrollCount);
       }
     };
 

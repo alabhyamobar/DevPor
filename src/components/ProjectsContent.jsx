@@ -18,43 +18,42 @@ import {
   Layers,
   Tag,
   ArrowUpRight,
-  Eye,
   GitFork,
   CheckCircle2,
-  SlidersHorizontal
 } from "lucide-react";
 
 const projectList = [
   {
     id: "devpor-os",
-    title: "DevPor Arch Linux OS",
+    title: "DevPor 11 Moe OS",
     category: "Web Applications",
     version: "v2.5.0",
     status: "PRODUCTION",
     image: "/images/devpor_os_preview.png",
     description:
-      "An interactive Arch Linux-inspired Desktop portfolio featuring custom window manager, neofetch, terminal contact form, bootloader simulation, and responsive quad matrix mapping.",
+      "An interactive Moe Windows 11 & anime-inspired desktop portfolio featuring custom window manager, terminal contact form, anime bootloader, and elastic scroll hero.",
     longDescription:
-      "DevPor is a full-featured Arch Linux web operating system built right into the browser. It features a window management system with drag & drop support, floating windows, interactive z-indexing, terminal emulator, audio system, wallpaper customizer, and an embedded Flappy Bird mini-game.",
+      "DevPor is a full-featured web operating system built right into the browser. It features a window management system with drag & drop support, floating glass windows, interactive z-indexing, terminal emulator, audio system, wallpaper customizer, and an embedded Flappy Moe mini-game.",
     architecture: [
       "React 19 Window Management Engine",
-      "TailwindCSS & Glassmorphic UI System",
-      "GSAP Timeline Animations",
-      "HTML5 Web Audio & Interactive Canvas"
+      "TailwindCSS & Moe Obsidian Glass UI System",
+      "GSAP Elastic Spring & Timeline Animations",
+      "HTML5 Web Audio & Interactive Canvas",
     ],
     features: [
       "Draggable, Minimizable & Maximizable desktop windows",
       "Interactive Bash shell terminal with command execution",
-      "Dynamic Wallpaper Switcher with custom theme support",
-      "Retro Arcade Mini-Game (Flappy Arch)"
+      "Dynamic Wallpaper Switcher with Moe Anime theme support",
+      "Retro Arcade Mini-Game (Flappy Moe)",
     ],
-    command: "git clone https://github.com/alabhyamobar/devpor.git && cd devpor && npm install && npm run dev",
+    command:
+      "git clone https://github.com/alabhyamobar/devpor.git && cd devpor && npm install && npm run dev",
     tags: ["React 19", "TailwindCSS", "GSAP", "Vite", "JavaScript"],
     github: "https://github.com/alabhyamobar/devpor",
     demo: "https://alabhyamobar.github.io/devpor",
     featured: true,
     stars: 142,
-    forks: 38
+    forks: 38,
   },
   {
     id: "3d-canvas-app",
@@ -71,21 +70,22 @@ const projectList = [
       "Three.js & React Three Fiber (R3F)",
       "Custom GLSL Shader Pipelines",
       "Drei Controls & Post-Processing",
-      "Web Audio API Analyzer"
+      "Web Audio API Analyzer",
     ],
     features: [
       "100,000+ interactive particle simulation running smoothly at 60fps",
       "Custom GLSL shader material with dynamic noise displacement",
       "Interactive lighting, bloom post-processing, and camera parallax",
-      "Audio-reactive visual displacement mode"
+      "Audio-reactive visual displacement mode",
     ],
-    command: "git clone https://github.com/alabhyamobar/3d-canvas.git && cd 3d-canvas && npm i && npm run dev",
+    command:
+      "git clone https://github.com/alabhyamobar/3d-canvas.git && cd 3d-canvas && npm i && npm run dev",
     tags: ["Three.js", "GLSL", "React Three Fiber", "WebGL", "Vite"],
     github: "https://github.com/alabhyamobar",
     demo: "#",
     featured: true,
     stars: 98,
-    forks: 21
+    forks: 21,
   },
   {
     id: "fullstack-platform",
@@ -102,21 +102,22 @@ const projectList = [
       "Node.js & Express RESTful API backend",
       "MongoDB Atlas with Mongoose Schemas",
       "React Frontend with State Management",
-      "JWT Auth & Socket.io Real-time Streams"
+      "JWT Auth & Socket.io Real-time Streams",
     ],
     features: [
       "Role-Based Access Control (RBAC) & OAuth2 authentication",
       "Real-time analytics engine with WebSocket streaming",
       "Optimized MongoDB indexing and pagination queries",
-      "Automated CI/CD workflow with Docker containerization"
+      "Automated CI/CD workflow with Docker containerization",
     ],
-    command: "git clone https://github.com/alabhyamobar/fullstack-platform.git && npm run setup",
+    command:
+      "git clone https://github.com/alabhyamobar/fullstack-platform.git && npm run setup",
     tags: ["Node.js", "Express", "MongoDB", "React", "TailwindCSS"],
     github: "https://github.com/alabhyamobar",
     demo: "#",
     featured: false,
     stars: 64,
-    forks: 15
+    forks: 15,
   },
   {
     id: "terminal-tools",
@@ -128,27 +129,28 @@ const projectList = [
     description:
       "A suite of developer utility scripts, custom shell commands, and automated deployment pipelines for modern web applications.",
     longDescription:
-      "A productivity toolkit for full-stack developers providing automated git hooks, Arch Linux configuration scripts, system diagnostic tools, and custom terminal UI interfaces.",
+      "A productivity toolkit for full-stack developers providing automated git hooks, Linux configuration scripts, system diagnostic tools, and custom terminal UI interfaces.",
     architecture: [
       "Bash Shell Scripting & POSIX Automation",
       "Python System Profiling Modules",
       "Node.js CLI Framework (Commander / Inquirer)",
-      "Docker & Shell Deployment Pipelines"
+      "Docker & Shell Deployment Pipelines",
     ],
     features: [
       "Automated dotfiles installer & environment bootstrap",
       "System resource diagnostic utility with rich CLI graphs",
       "Git branch clean-up & interactive commit wizard",
-      "One-command multi-environment cloud deployment"
+      "One-command multi-environment cloud deployment",
     ],
-    command: "curl -sSL https://raw.githubusercontent.com/alabhyamobar/terminal-tools/main/install.sh | bash",
+    command:
+      "curl -sSL https://raw.githubusercontent.com/alabhyamobar/terminal-tools/main/install.sh | bash",
     tags: ["Bash", "Python", "Node.js", "Git", "Docker"],
     github: "https://github.com/alabhyamobar",
     demo: "#",
     featured: false,
     stars: 45,
-    forks: 9
-  }
+    forks: 9,
+  },
 ];
 
 const categories = ["All", "Web Applications", "3D Experiences", "Full-Stack"];
@@ -157,34 +159,34 @@ const getTagBadgeColor = (tag) => {
   switch (tag.toLowerCase()) {
     case "react 19":
     case "react":
-      return "bg-cyan-500/15 text-cyan-300 border-cyan-500/40";
+      return "bg-[#38bdf8]/15 text-[#7dd3fc] border-[#38bdf8]/35";
     case "three.js":
     case "react three fiber":
     case "webgl":
     case "glsl":
-      return "bg-purple-500/15 text-purple-300 border-purple-500/40";
+      return "bg-purple-500/15 text-purple-300 border-purple-500/35";
     case "tailwindcss":
-      return "bg-sky-500/15 text-sky-300 border-sky-500/40";
+      return "bg-sky-500/15 text-sky-300 border-sky-500/35";
     case "node.js":
     case "express":
-      return "bg-emerald-500/15 text-emerald-300 border-emerald-500/40";
+      return "bg-emerald-500/15 text-emerald-300 border-emerald-500/35";
     case "mongodb":
-      return "bg-green-500/15 text-green-300 border-green-500/40";
+      return "bg-green-500/15 text-green-300 border-green-500/35";
     case "python":
     case "bash":
-      return "bg-amber-500/15 text-amber-300 border-amber-500/40";
+      return "bg-amber-500/15 text-amber-300 border-amber-500/35";
     case "gsap":
     case "vite":
-      return "bg-pink-500/15 text-pink-300 border-pink-500/40";
+      return "bg-[#ff4d5a]/15 text-[#ff8a95] border-[#ff4d5a]/35";
     default:
-      return "bg-slate-800/80 text-slate-300 border-slate-700/60";
+      return "bg-[#222230] text-slate-300 border-white/10";
   }
 };
 
 const ProjectsContent = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState("grid"); 
+  const [viewMode, setViewMode] = useState("grid");
   const [selectedProject, setSelectedProject] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [starredMap, setStarredMap] = useState({});
@@ -209,7 +211,7 @@ const ProjectsContent = () => {
       project.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       project.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       project.tags.some((tag) =>
-        tag.toLowerCase().includes(searchQuery.toLowerCase())
+        tag.toLowerCase().includes(searchQuery.toLowerCase()),
       );
     return matchesCategory && matchesQuery;
   });
@@ -217,69 +219,72 @@ const ProjectsContent = () => {
   const totalFeatured = projectList.filter((p) => p.featured).length;
 
   return (
-    <div className="h-full w-full bg-[#090E1A] text-slate-200 p-4 sm:p-6 md:p-8 overflow-y-auto font-sans relative selection:bg-cyan-500/30 selection:text-cyan-200">
-      
-      <div className="absolute inset-0 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
+    <div className="h-full w-full bg-[#14141d] text-slate-200 p-4 sm:p-6 md:p-8 overflow-y-auto font-sans relative selection:bg-[#ff4d5a]/30 selection:text-white">
+      {/* Subtle Moe halftone pattern */}
+      <div className="absolute inset-0 moe-halftone opacity-20 pointer-events-none" />
 
-      
-      <div className="relative z-10 mb-6 bg-[#111C33]/90 border border-slate-700/60 backdrop-blur-xl p-4 sm:p-5 rounded-2xl shadow-2xl shadow-cyan-950/20">
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-          
-          
+      {/* Moe File Explorer Header Bar */}
+      <div className="relative z-10 mb-6 bg-[#1c1c27]/92 border border-white/10 backdrop-blur-xl p-4 sm:p-5 rounded-2xl shadow-2xl overflow-hidden">
+        <div className="pointer-events-none absolute -top-12 -left-12 w-52 h-52 rounded-full bg-[#ff4757]/14 blur-3xl" />
+
+        <div className="relative flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 bg-gradient-to-br from-cyan-950 to-blue-950 border border-cyan-500/40 rounded-xl text-cyan-400 shadow-md shadow-cyan-500/10">
-              <Folder className="w-6 h-6 animate-pulse" />
+            <div className="p-3 bg-gradient-to-br from-[#ff5e6c] to-[#d92642] border border-[#ff858f]/40 rounded-xl text-white shadow-lg shadow-[#ff4757]/30">
+              <Folder className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-white font-bold text-xl tracking-tight">Project Explorer</h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-cyan-950 text-cyan-400 border border-cyan-800/80">
-                  LIVE REPO
+                <h2 className="text-white font-bold text-xl tracking-tight">
+                  Project Explorer
+                </h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#ff4d5a]/15 text-[#ff8a95] border border-[#ff4d5a]/35">
+                  MOE REPO // 桜
                 </span>
               </div>
               <p className="text-slate-400 text-xs font-mono mt-0.5 flex items-center gap-2">
-                <span className="text-cyan-400">alabhya@archlinux</span>:
-                <span className="text-slate-300">~/projects</span>
-                <span className="text-slate-500">|</span>
+                <span className="text-[#ff6b78]">alabhya@devpor11</span>:
+                <span className="text-slate-200">~/projects</span>
+                <span className="text-slate-600">|</span>
                 <span className="text-slate-400">
-                  Showing {filteredProjects.length} of {projectList.length} repositories
+                  Showing {filteredProjects.length} of {projectList.length}{" "}
+                  repositories
                 </span>
               </p>
             </div>
           </div>
 
-          
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-            <div className="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <div className="px-3 py-1.5 rounded-xl bg-[#14141d]/90 border border-white/10 flex items-center gap-2">
+              <Sparkles className="w-3.5 h-3.5 text-[#ff6b78]" />
               <span className="text-slate-400">Featured:</span>
-              <span className="text-amber-400 font-bold">{totalFeatured}</span>
+              <span className="text-[#ff8a95] font-bold">{totalFeatured}</span>
             </div>
-            <div className="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="px-3 py-1.5 rounded-xl bg-[#14141d]/90 border border-white/10 flex items-center gap-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#38bdf8]" />
               <span className="text-slate-400">Status:</span>
-              <span className="text-emerald-400 font-bold">100% ONLINE</span>
+              <span className="text-[#38bdf8] font-bold">ONLINE</span>
             </div>
-            
-            
-            <div className="flex items-center bg-slate-900/90 border border-slate-800 rounded-xl p-1 gap-1">
+
+            <div className="flex items-center bg-[#14141d]/95 border border-white/10 rounded-xl p-1 gap-1">
               <button
+                type="button"
                 onClick={() => setViewMode("grid")}
                 title="Grid View"
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg transition-all cursor-pointer flex! items-center justify-center ${
                   viewMode === "grid"
-                    ? "bg-cyan-500 text-slate-950 font-bold shadow"
+                    ? "bg-[#ff4d5a] text-white shadow"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={() => setViewMode("list")}
                 title="List View"
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`p-1.5 rounded-lg transition-all cursor-pointer flex! items-center justify-center ${
                   viewMode === "list"
-                    ? "bg-cyan-500 text-slate-950 font-bold shadow"
+                    ? "bg-[#ff4d5a] text-white shadow"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
@@ -289,10 +294,7 @@ const ProjectsContent = () => {
           </div>
         </div>
 
-        
-        <div className="mt-5 pt-4 border-t border-slate-800/80 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
-          
-          
+        <div className="relative mt-5 pt-4 border-t border-white/10 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
           <div className="flex flex-wrap gap-2 items-center">
             {categories.map((cat) => {
               const count =
@@ -303,20 +305,21 @@ const ProjectsContent = () => {
 
               return (
                 <button
+                  type="button"
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all duration-200 cursor-pointer flex items-center gap-2 border ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-mono transition-all duration-200 cursor-pointer flex! items-center gap-2 border ${
                     isActive
-                      ? "bg-cyan-500 text-slate-950 font-bold border-cyan-400 shadow-lg shadow-cyan-500/20 scale-[1.02]"
-                      : "bg-slate-900/60 text-slate-300 border-slate-800 hover:bg-slate-800/80 hover:border-slate-700"
+                      ? "bg-[#ff4d5a] text-white font-bold border-[#ff6b78] shadow-lg shadow-[#ff4d5a]/25 scale-[1.02]"
+                      : "bg-[#14141d]/80 text-slate-300 border-white/10 hover:bg-[#222230] hover:border-[#ff4d5a]/35"
                   }`}
                 >
                   <span>{cat}</span>
                   <span
                     className={`px-1.5 py-0.2 rounded-full text-[10px] ${
                       isActive
-                        ? "bg-slate-950/40 text-slate-950"
-                        : "bg-slate-800 text-slate-400"
+                        ? "bg-black/25 text-white"
+                        : "bg-white/5 text-slate-400"
                     }`}
                   >
                     {count}
@@ -326,7 +329,6 @@ const ProjectsContent = () => {
             })}
           </div>
 
-          
           <div className="relative min-w-[240px] sm:min-w-[280px]">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -334,44 +336,43 @@ const ProjectsContent = () => {
               placeholder="Search projects or tags..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-cyan-400 rounded-xl pl-9 pr-8 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-cyan-400/50 font-mono transition-all"
+              className="w-full bg-[#14141d]/95 border border-white/12 focus:border-[#ff4d5a] rounded-xl pl-9 pr-8 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-[#ff4d5a]/50 font-mono transition-all"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
-
         </div>
       </div>
 
-      
       {filteredProjects.length === 0 ? (
-        /* Empty Search Results State */
-        <div className="relative z-10 bg-[#111C33]/60 border border-slate-800/80 rounded-2xl p-12 text-center flex flex-col items-center justify-center mt-8">
-          <div className="p-4 bg-slate-900/80 rounded-full border border-slate-800 text-cyan-400 mb-4">
+        <div className="relative z-10 bg-[#1c1c27]/80 border border-white/10 rounded-2xl p-12 text-center flex flex-col items-center justify-center mt-8">
+          <div className="p-4 bg-[#14141d] rounded-full border border-[#ff4d5a]/30 text-[#ff5e6c] mb-4">
             <Search className="w-8 h-8" />
           </div>
           <h3 className="text-white text-lg font-bold mb-1">No Projects Found</h3>
           <p className="text-slate-400 text-xs font-mono max-w-md mb-6">
-            No repositories matched standard query "{searchQuery}". Try adjusting your category filter or search terms.
+            No repositories matched &quot;{searchQuery}&quot;. Try adjusting your
+            category filter or search terms.
           </p>
           <button
+            type="button"
             onClick={() => {
               setActiveCategory("All");
               setSearchQuery("");
             }}
-            className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs font-mono rounded-xl transition-all shadow-md shadow-cyan-500/20"
+            className="px-4 py-2 bg-[#ff4d5a] hover:bg-[#ff626e] text-white font-bold text-xs font-mono rounded-xl transition-all shadow-md shadow-[#ff4d5a]/25 cursor-pointer"
           >
-            Reset Filters & Search
+            Reset Filters &amp; Search
           </button>
         </div>
       ) : viewMode === "grid" ? (
-        /* GRID VIEW LAYOUT */
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6">
           {filteredProjects.map((project) => {
             const isStarred = !!starredMap[project.id];
@@ -380,88 +381,80 @@ const ProjectsContent = () => {
               <div
                 key={project.id}
                 onClick={() => setSelectedProject(project)}
-                className="group bg-[#111C33]/80 border border-slate-700/60 hover:border-cyan-500/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-xl hover:shadow-cyan-500/15 flex flex-col justify-between cursor-pointer hover:-translate-y-1"
+                className="group bg-[#1c1c27]/90 border border-white/10 hover:border-[#ff4d5a]/55 rounded-2xl overflow-hidden transition-all duration-300 shadow-xl hover:shadow-[#ff4d5a]/15 flex flex-col justify-between cursor-pointer hover:-translate-y-1"
               >
                 <div>
-                  
-                  <div className="relative aspect-video w-full bg-slate-950 overflow-hidden border-b border-slate-800/80 group">
-                    
-                    <div className="absolute top-0 inset-x-0 h-7 bg-slate-950/80 backdrop-blur-md px-3 flex items-center justify-between z-20 border-b border-slate-800/60">
+                  <div className="relative aspect-video w-full bg-[#12121a] overflow-hidden border-b border-white/8">
+                    {/* Moe Window Preview Chrome */}
+                    <div className="absolute top-0 inset-x-0 h-7 bg-[#1b1b26]/90 backdrop-blur-md px-3 flex items-center justify-between z-20 border-b border-white/8">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80 inline-block" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
-                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8] inline-block" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#fb7185] inline-block" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#ff4757] inline-block" />
                       </div>
                       <span className="text-[10px] font-mono text-slate-400 truncate max-w-[180px]">
                         {project.id}.app
                       </span>
-                      <span className="text-[10px] font-mono text-cyan-400 bg-cyan-950/80 px-2 py-0.5 rounded border border-cyan-800/60">
+                      <span className="text-[10px] font-mono text-[#ff8a95] bg-[#ff4d5a]/15 px-2 py-0.5 rounded-full border border-[#ff4d5a]/30">
                         {project.status}
                       </span>
                     </div>
 
-                    
                     <img
                       src={project.image}
                       alt={project.title}
                       className="w-full h-full object-cover pt-7 group-hover:scale-105 transition-transform duration-500"
                     />
 
-                    
-                    <div className="absolute inset-0 pt-7 bg-gradient-to-t from-[#111C33] via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
+                    <div className="absolute inset-0 pt-7 bg-gradient-to-t from-[#1c1c27] via-transparent to-transparent opacity-65 group-hover:opacity-45 transition-opacity" />
 
-                    
                     <button
+                      type="button"
                       onClick={(e) => toggleStar(project.id, e)}
                       title={isStarred ? "Starred" : "Star project"}
-                      className={`absolute top-9 right-3 z-20 p-2 rounded-xl backdrop-blur-md border transition-all ${
+                      className={`absolute top-9 right-3 z-20 p-2 rounded-xl backdrop-blur-md border transition-all cursor-pointer flex! items-center justify-center ${
                         isStarred
-                          ? "bg-amber-500/20 border-amber-500/60 text-amber-400"
-                          : "bg-slate-900/60 border-slate-700/60 text-slate-400 hover:text-amber-400 hover:border-amber-500/40"
+                          ? "bg-[#ff4d5a]/25 border-[#ff5e6c]/70 text-[#ff858f]"
+                          : "bg-[#14141d]/75 border-white/10 text-slate-400 hover:text-[#ff858f] hover:border-[#ff4d5a]/40"
                       }`}
                     >
                       <Star
                         className={`w-4 h-4 ${
-                          isStarred ? "fill-amber-400" : ""
+                          isStarred ? "fill-[#ff5e6c] text-[#ff5e6c]" : ""
                         }`}
                       />
                     </button>
                   </div>
 
-                  
                   <div className="p-5 sm:p-6">
-                    
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-[11px] font-mono text-cyan-400 bg-cyan-950/70 border border-cyan-800/60 px-2.5 py-0.5 rounded-md flex items-center gap-1.5">
+                      <span className="text-[11px] font-mono text-[#ff8a95] bg-[#ff4d5a]/12 border border-[#ff4d5a]/30 px-2.5 py-0.5 rounded-md flex items-center gap-1.5">
                         <Code className="w-3 h-3" /> {project.category}
                       </span>
                       {project.featured && (
-                        <span className="text-amber-300 text-[11px] font-mono flex items-center gap-1 bg-amber-950/70 border border-amber-700/60 px-2 py-0.5 rounded-md font-semibold">
-                          <Sparkles className="w-3 h-3 text-amber-400" /> Featured
+                        <span className="text-[#38bdf8] text-[11px] font-mono flex items-center gap-1 bg-[#38bdf8]/12 border border-[#38bdf8]/30 px-2 py-0.5 rounded-md font-semibold">
+                          <Sparkles className="w-3 h-3" /> Featured
                         </span>
                       )}
                     </div>
 
-                    
-                    <h3 className="text-white text-lg font-bold group-hover:text-cyan-300 transition-colors mb-2 flex items-center justify-between">
+                    <h3 className="text-white text-lg font-bold group-hover:text-[#ff858f] transition-colors mb-2 flex items-center justify-between">
                       <span>{project.title}</span>
                       <span className="text-xs font-mono text-slate-500">
                         {project.version}
                       </span>
                     </h3>
 
-                    
                     <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-4 line-clamp-2">
                       {project.description}
                     </p>
 
-                    
                     <div className="flex flex-wrap gap-1.5 mb-2">
                       {project.tags.map((tag) => (
                         <span
                           key={tag}
                           className={`text-[10px] font-mono border px-2.5 py-0.5 rounded-md ${getTagBadgeColor(
-                            tag
+                            tag,
                           )}`}
                         >
                           {tag}
@@ -471,14 +464,15 @@ const ProjectsContent = () => {
                   </div>
                 </div>
 
-                
-                <div className="px-5 py-3.5 bg-slate-900/60 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono">
+                <div className="px-5 py-3.5 bg-[#15151f]/80 border-t border-white/8 flex items-center justify-between text-xs font-mono">
                   <div className="flex items-center gap-4 text-slate-400">
                     <span className="flex items-center gap-1 text-[11px]">
-                      <Star className="w-3.5 h-3.5 text-amber-400" /> {project.stars}
+                      <Star className="w-3.5 h-3.5 text-[#ff6b78]" />{" "}
+                      {project.stars}
                     </span>
                     <span className="flex items-center gap-1 text-[11px]">
-                      <GitFork className="w-3.5 h-3.5 text-slate-400" /> {project.forks}
+                      <GitFork className="w-3.5 h-3.5 text-slate-400" />{" "}
+                      {project.forks}
                     </span>
                   </div>
 
@@ -488,7 +482,7 @@ const ProjectsContent = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="p-2 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-lg transition-colors border border-transparent hover:border-slate-700"
+                      className="p-2 text-slate-400 hover:text-white hover:bg-white/8 rounded-lg transition-colors border border-transparent hover:border-white/10"
                       title="Source Code"
                     >
                       <Github className="w-4 h-4" />
@@ -500,7 +494,7 @@ const ProjectsContent = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="px-3 py-1.5 text-xs font-semibold text-cyan-400 hover:text-slate-950 bg-cyan-950/80 hover:bg-cyan-400 border border-cyan-800 hover:border-cyan-400 rounded-lg transition-all flex items-center gap-1.5 shadow-sm"
+                        className="px-3 py-1.5 text-xs font-semibold text-white bg-[#ff4d5a] hover:bg-[#ff626e] rounded-lg transition-all flex items-center gap-1.5 shadow-sm shadow-[#ff4d5a]/30"
                       >
                         <span>Demo</span>
                         <ExternalLink className="w-3 h-3" />
@@ -508,8 +502,9 @@ const ProjectsContent = () => {
                     )}
 
                     <button
+                      type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-slate-800/90 hover:bg-slate-700 border border-slate-700 rounded-lg transition-all flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white bg-[#232332] hover:bg-[#ff4d5a]/25 border border-white/10 hover:border-[#ff4d5a]/45 rounded-lg transition-all flex! items-center gap-1 cursor-pointer"
                     >
                       <span>Inspect</span>
                       <ArrowUpRight className="w-3 h-3" />
@@ -521,12 +516,11 @@ const ProjectsContent = () => {
           })}
         </div>
       ) : (
-        /* COMPACT LIST VIEW LAYOUT */
-        <div className="relative z-10 bg-[#111C33]/80 border border-slate-700/60 rounded-2xl overflow-hidden shadow-2xl">
+        <div className="relative z-10 bg-[#1c1c27]/90 border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs font-mono">
               <thead>
-                <tr className="bg-slate-900/90 border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider">
+                <tr className="bg-[#15151f] border-b border-white/10 text-slate-400 uppercase text-[10px] tracking-wider">
                   <th className="py-3 px-4">Repository</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Tech Stack</th>
@@ -534,23 +528,23 @@ const ProjectsContent = () => {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80">
+              <tbody className="divide-y divide-white/8">
                 {filteredProjects.map((project) => (
                   <tr
                     key={project.id}
                     onClick={() => setSelectedProject(project)}
-                    className="hover:bg-slate-800/50 transition-colors cursor-pointer group"
+                    className="hover:bg-[#ff4d5a]/10 transition-colors cursor-pointer group"
                   >
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-cyan-400 group-hover:border-cyan-500/40">
+                        <div className="w-8 h-8 rounded-lg bg-[#ff4d5a]/15 border border-[#ff4d5a]/30 flex items-center justify-center text-[#ff5e6c]">
                           <Code className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-bold text-white group-hover:text-cyan-300 transition-colors flex items-center gap-2">
+                          <div className="font-bold text-white group-hover:text-[#ff858f] transition-colors flex items-center gap-2">
                             <span>{project.title}</span>
                             {project.featured && (
-                              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                              <Star className="w-3 h-3 fill-[#ff5e6c] text-[#ff5e6c]" />
                             )}
                           </div>
                           <div className="text-slate-400 text-[11px] font-sans line-clamp-1 max-w-md">
@@ -560,7 +554,7 @@ const ProjectsContent = () => {
                       </div>
                     </td>
                     <td className="py-3.5 px-4 text-slate-300">
-                      <span className="bg-slate-900 border border-slate-800 px-2 py-1 rounded text-[10px]">
+                      <span className="bg-[#14141d] border border-white/10 px-2 py-1 rounded text-[10px]">
                         {project.category}
                       </span>
                     </td>
@@ -569,7 +563,7 @@ const ProjectsContent = () => {
                         {project.tags.slice(0, 3).map((tag) => (
                           <span
                             key={tag}
-                            className="bg-slate-900/80 border border-slate-800 text-slate-300 px-2 py-0.5 rounded text-[10px]"
+                            className="bg-[#14141d] border border-white/10 text-slate-300 px-2 py-0.5 rounded text-[10px]"
                           >
                             {tag}
                           </span>
@@ -580,18 +574,22 @@ const ProjectsContent = () => {
                       {project.version}
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
+                      <div
+                        className="flex items-center justify-end gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <a
                           href={project.github}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-1.5 text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg transition-colors"
+                          className="p-1.5 text-slate-400 hover:text-white bg-[#14141d] border border-white/10 hover:border-white/25 rounded-lg transition-colors"
                         >
                           <Github className="w-3.5 h-3.5" />
                         </a>
                         <button
+                          type="button"
                           onClick={() => setSelectedProject(project)}
-                          className="px-2.5 py-1 text-cyan-400 hover:bg-cyan-950/80 border border-cyan-800/80 rounded-lg font-semibold text-[11px] transition-all cursor-pointer"
+                          className="px-2.5 py-1 text-[#ff858f] hover:bg-[#ff4d5a] hover:text-white border border-[#ff4d5a]/40 rounded-lg font-semibold text-[11px] transition-all cursor-pointer"
                         >
                           Details
                         </button>
@@ -605,85 +603,79 @@ const ProjectsContent = () => {
         </div>
       )}
 
-      
+      {/* Moe Glass Project Detail Modal */}
       {selectedProject && (
         <div
           onClick={() => setSelectedProject(null)}
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#111C33] border border-cyan-500/40 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl shadow-cyan-500/20 text-slate-200 p-6 relative flex flex-col"
+            className="bg-[#1b1b26] border border-[#ff4d5a]/35 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl shadow-black/70 text-slate-200 p-6 relative flex flex-col"
           >
-            
             <button
+              type="button"
               onClick={() => setSelectedProject(null)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white bg-slate-900/80 border border-slate-700/80 rounded-xl transition-all cursor-pointer z-20"
+              className="absolute top-4 right-4 p-2 text-slate-300 hover:text-white bg-[#14141d]/90 hover:bg-[#ff4757] border border-white/10 rounded-full transition-all cursor-pointer z-20 flex! items-center justify-center"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
 
-            
-            <div className="relative rounded-xl overflow-hidden border border-slate-800 mb-6 bg-slate-950">
+            <div className="relative rounded-xl overflow-hidden border border-white/10 mb-6 bg-[#12121a]">
               <img
                 src={selectedProject.image}
                 alt={selectedProject.title}
                 className="w-full h-48 sm:h-56 object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111C33] via-transparent to-transparent opacity-90" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1b1b26] via-transparent to-transparent opacity-90" />
               <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
                 <div>
-                  <span className="text-xs font-mono text-cyan-400 bg-cyan-950/90 border border-cyan-800 px-2.5 py-1 rounded-md">
+                  <span className="text-xs font-mono text-[#ff8a95] bg-[#ff4d5a]/20 border border-[#ff4d5a]/40 px-2.5 py-1 rounded-md">
                     {selectedProject.category}
                   </span>
                   <h2 className="text-2xl font-bold text-white mt-1">
                     {selectedProject.title}
                   </h2>
                 </div>
-                <span className="text-xs font-mono text-emerald-400 bg-emerald-950/90 border border-emerald-800 px-2.5 py-1 rounded-md font-semibold">
+                <span className="text-xs font-mono text-[#38bdf8] bg-[#38bdf8]/15 border border-[#38bdf8]/35 px-2.5 py-1 rounded-md font-semibold">
                   {selectedProject.status}
                 </span>
               </div>
             </div>
 
-            
             <div className="space-y-6">
-              
               <div>
                 <h4 className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-cyan-400" /> Overview
+                  <Sparkles className="w-3.5 h-3.5 text-[#ff5e6c]" /> Overview
                 </h4>
                 <p className="text-slate-300 text-sm leading-relaxed">
                   {selectedProject.longDescription}
                 </p>
               </div>
 
-              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
-                <div className="bg-slate-900/70 border border-slate-800/80 rounded-xl p-4">
-                  <h4 className="text-xs font-mono text-cyan-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <div className="bg-[#14141d]/85 border border-white/10 rounded-xl p-4">
+                  <h4 className="text-xs font-mono text-[#ff858f] uppercase tracking-wider mb-3 flex items-center gap-1.5">
                     <Cpu className="w-3.5 h-3.5" /> Key Architecture
                   </h4>
                   <ul className="space-y-2 text-xs text-slate-300">
                     {selectedProject.architecture.map((item, idx) => (
                       <li key={idx} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#ff5e6c] shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                
-                <div className="bg-slate-900/70 border border-slate-800/80 rounded-xl p-4">
-                  <h4 className="text-xs font-mono text-amber-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <div className="bg-[#14141d]/85 border border-white/10 rounded-xl p-4">
+                  <h4 className="text-xs font-mono text-[#38bdf8] uppercase tracking-wider mb-3 flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5" /> Major Features
                   </h4>
                   <ul className="space-y-2 text-xs text-slate-300">
                     {selectedProject.features.map((feat, idx) => (
                       <li key={idx} className="flex items-center gap-2">
-                        <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />
                         <span>{feat}</span>
                       </li>
                     ))}
@@ -691,18 +683,21 @@ const ProjectsContent = () => {
                 </div>
               </div>
 
-              
               <div>
                 <h4 className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Terminal className="w-3.5 h-3.5 text-emerald-400" /> Quick Setup Command
+                  <Terminal className="w-3.5 h-3.5 text-[#ff5e6c]" /> Quick Setup
+                  Command
                 </h4>
-                <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between font-mono text-xs text-emerald-400 overflow-x-auto">
+                <div className="bg-[#111118] border border-white/10 rounded-xl p-3 flex items-center justify-between font-mono text-xs text-[#ff8a95] overflow-x-auto">
                   <span className="select-all truncate mr-4">
                     {selectedProject.command}
                   </span>
                   <button
-                    onClick={(e) => copyToClipboard(selectedProject.command, "modal", e)}
-                    className="p-1.5 text-slate-400 hover:text-white bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg transition-colors cursor-pointer shrink-0"
+                    type="button"
+                    onClick={(e) =>
+                      copyToClipboard(selectedProject.command, "modal", e)
+                    }
+                    className="p-1.5 text-slate-400 hover:text-white bg-[#1c1c27] hover:bg-[#ff4d5a]/25 border border-white/10 rounded-lg transition-colors cursor-pointer shrink-0 flex! items-center justify-center"
                     title="Copy command"
                   >
                     {copiedId === "modal" ? (
@@ -714,17 +709,16 @@ const ProjectsContent = () => {
                 </div>
               </div>
 
-              
               <div>
                 <h4 className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-purple-400" /> Tech Stack Tags
+                  <Tag className="w-3.5 h-3.5 text-[#ff858f]" /> Tech Stack Tags
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {selectedProject.tags.map((tag) => (
                     <span
                       key={tag}
                       className={`text-xs font-mono border px-3 py-1 rounded-lg ${getTagBadgeColor(
-                        tag
+                        tag,
                       )}`}
                     >
                       {tag}
@@ -734,13 +728,12 @@ const ProjectsContent = () => {
               </div>
             </div>
 
-            
-            <div className="mt-6 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
               <a
                 href={selectedProject.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-xs font-mono text-slate-300 hover:text-white bg-slate-900 border border-slate-700 px-4 py-2 rounded-xl transition-all"
+                className="inline-flex items-center gap-2 text-xs font-mono text-slate-300 hover:text-white bg-[#14141d] border border-white/10 hover:border-white/25 px-4 py-2 rounded-xl transition-all"
               >
                 <Github className="w-4 h-4" /> View Repository
               </a>
@@ -750,7 +743,7 @@ const ProjectsContent = () => {
                   href={selectedProject.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-mono font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 border border-cyan-400 px-5 py-2 rounded-xl transition-all shadow-lg shadow-cyan-500/20"
+                  className="inline-flex items-center gap-2 text-xs font-mono font-bold text-white bg-[#ff4d5a] hover:bg-[#ff626e] px-5 py-2 rounded-xl transition-all shadow-lg shadow-[#ff4d5a]/30"
                 >
                   <ExternalLink className="w-4 h-4" /> Launch Live Demo
                 </a>

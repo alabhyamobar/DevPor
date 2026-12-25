@@ -292,8 +292,8 @@ const Desktop = () => {
           openWindows={windows}
         />
 
-        {/* Desktop Icons in Moe Coral-Red & Obsidian Style */}
-        <div className="flex-1 p-6 grid grid-flow-col auto-cols-max grid-rows-6 gap-5 items-start justify-start">
+        {/* Desktop Icons — Windows Medium Icon View (auto-wraps columns safely above dock) */}
+        <div className="flex-1 min-h-0 px-4 pt-4 pb-24 flex flex-col flex-wrap content-start items-start gap-2.5 overflow-hidden">
           {desktopIcons.map((item) => {
             const Icon = item.icon;
             return (
@@ -308,14 +308,14 @@ const Desktop = () => {
                     window.open(item.url, "_blank");
                   }
                 }}
-                className="group w-24 flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-[#1a1a24]/65 hover:backdrop-blur-md border border-transparent hover:border-[#ff4d5a]/30 transition-all duration-200 cursor-pointer text-center"
+                className="group w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl hover:bg-[#1a1a24]/65 hover:backdrop-blur-md border border-transparent hover:border-[#ff4d5a]/30 transition-all duration-200 cursor-pointer text-center"
               >
                 <div
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center border shadow-lg group-hover:scale-110 group-hover:-translate-y-0.5 transition-all duration-200 ${item.tile}`}
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-md group-hover:scale-108 group-hover:-translate-y-0.5 transition-all duration-200 ${item.tile}`}
                 >
-                  <Icon className="w-7 h-7" />
+                  <Icon className="w-5 h-5" />
                 </div>
-                <span className="text-slate-100 text-xs font-medium group-hover:text-[#ff858f] drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.9)] truncate w-full">
+                <span className="text-slate-100 text-[11px] leading-tight font-medium group-hover:text-[#ff858f] drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.9)] truncate w-full">
                   {item.name}
                 </span>
               </div>
@@ -332,6 +332,7 @@ const Desktop = () => {
             isOpen={win.isOpen}
             isMinimized={win.isMinimized}
             isMaximized={win.isMaximized}
+            isActive={activeWindowId === win.id}
             zIndex={win.zIndex}
             defaultSize={win.defaultSize}
             onClose={handleCloseWindow}

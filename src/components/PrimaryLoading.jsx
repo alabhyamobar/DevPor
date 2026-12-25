@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
 import Landing from "../Pages/Landing";
 
 // Continuous single-stroke monoline cursive path: "——— Alabhya ———" (viewBox 0 0 1000 360)
@@ -20,23 +21,82 @@ const PrimaryLoading = () => {
   const windowLoadedRef = useRef(
     typeof document !== "undefined" && document.readyState === "complete",
   );
-  const activeTlRef = useRef(null);
+  const fontsReadyRef = useRef(false);
+  const forceReadyRef = useRef(false);
 
-  const isSiteLoaded = () => landingReadyRef.current && windowLoadedRef.current;
+  const activeTlRef = useRef(null);
+  const phaseRef = useRef("idle"); // "draw" | "unwind" | "exiting"
+  const bgFadeStartedRef = useRef(false);
+
+  const isSiteFullyLoaded = () =>
+    forceReadyRef.current ||
+    (landingReadyRef.current && windowLoadedRef.current && fontsReadyRef.current);
+
+  const triggerEarlyBgFadeIfUnwinding = useCallback(() => {
+    // If site finishes loading right as an unwind is starting, fade the black bg immediately
+    // so the current unwind completes seamlessly over the live Landing scene without an extra loop.
+    if (
+      !isSiteFullyLoaded() ||
+      phaseRef.current !== "unwind" ||
+      bgFadeStartedRef.current
+    ) {
+      return;
+    }
+
+    const tl = activeTlRef.current;
+    if (tl && tl.progress() < 0.35 && bgRef.current) {
+      bgFadeStartedRef.current = true;
+      phaseRef.current = "exiting";
+      gsap.to(bgRef.current, {
+        opacity: 0,
+        duration: 0.65,
+        ease: "power2.inOut",
+      });
+    }
+  }, []);
 
   const handleLandingReady = useCallback(() => {
     landingReadyRef.current = true;
-  }, []);
+    triggerEarlyBgFadeIfUnwinding();
+  }, [triggerEarlyBgFadeIfUnwinding]);
 
+  // Synchronize with real browser readiness: window load + web fonts + safety ceiling
   useEffect(() => {
+    let cancelled = false;
+
     const onWindowLoad = () => {
       windowLoadedRef.current = true;
+      triggerEarlyBgFadeIfUnwinding();
     };
     if (!windowLoadedRef.current) {
       window.addEventListener("load", onWindowLoad, { once: true });
     }
-    return () => window.removeEventListener("load", onWindowLoad);
-  }, []);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) {
+          fontsReadyRef.current = true;
+          triggerEarlyBgFadeIfUnwinding();
+        }
+      });
+    } else {
+      fontsReadyRef.current = true;
+    }
+
+    // Hard safety ceiling so offline/failed requests can never trap the user
+    const safetyTimer = setTimeout(() => {
+      if (!cancelled) {
+        forceReadyRef.current = true;
+        triggerEarlyBgFadeIfUnwinding();
+      }
+    }, 12000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(safetyTimer);
+      window.removeEventListener("load", onWindowLoad);
+    };
+  }, [triggerEarlyBgFadeIfUnwinding]);
 
   useEffect(() => {
     // Lock scroll while the loading overlay is visible
@@ -74,42 +134,48 @@ const PrimaryLoading = () => {
       }
     };
 
+    const finishOverlay = () => {
+      if (disposed) return;
+      document.body.style.overflow = "";
+      ScrollTrigger.refresh();
+      setOverlayDone(true);
+    };
+
     const runExitSequence = () => {
       if (disposed) return;
+      phaseRef.current = "exiting";
+      bgFadeStartedRef.current = true;
       const unwindState = { offset: 0 };
 
       const exitTl = gsap.timeline({
-        onComplete: () => {
-          if (disposed) return;
-          document.body.style.overflow = "";
-          setOverlayDone(true);
-        },
+        onComplete: finishOverlay,
       });
       activeTlRef.current = exitTl;
 
       // Step 1: Pure black background fades away FIRST, revealing the live Landing hero behind "Alabhya"
       exitTl.to(bg, {
         opacity: 0,
-        duration: 0.75,
+        duration: 0.7,
         ease: "power2.inOut",
       });
 
-      // Step 2: Complete the string animation by pulling/unwinding the metallic thread out to the right
+      // Step 2: Complete the string animation by smoothly unwinding the metallic thread out to the right
       exitTl.to(
         unwindState,
         {
           offset: -totalLength,
-          duration: 1.0,
+          duration: 0.95,
           ease: "power2.inOut",
           onUpdate: () => applyOffset(unwindState.offset, false),
         },
-        "+=0.2",
+        "+=0.15",
       );
     };
 
     const runLoopCycle = () => {
       if (disposed) return;
 
+      phaseRef.current = "draw";
       const state = { offset: totalLength, lightX: 160 };
       applyOffset(totalLength, true);
       if (light) light.setAttribute("x", "160");
@@ -118,25 +184,25 @@ const PrimaryLoading = () => {
       activeTlRef.current = tl;
 
       // 1. Draw the metallic cursive string left -> right
-      tl.to(spark, { opacity: 1, duration: 0.15, ease: "power1.out" }, 0);
+      tl.to(spark, { opacity: 1, duration: 0.14, ease: "power1.out" }, 0);
       tl.to(
         state,
         {
           offset: 0,
-          duration: 2.0,
+          duration: 1.85,
           ease: "power1.inOut",
           onUpdate: () => applyOffset(state.offset, true),
         },
         0,
       );
-      tl.to(spark, { opacity: 0, duration: 0.25, ease: "power2.out" }, "-=0.2");
+      tl.to(spark, { opacity: 0, duration: 0.22, ease: "power2.out" }, "-=0.2");
 
       // 2. Sweep the specular metallic glint across "Alabhya"
       tl.to(
         state,
         {
           lightX: 900,
-          duration: 0.65,
+          duration: 0.55,
           ease: "sine.inOut",
           onUpdate: () => {
             if (light) light.setAttribute("x", state.lightX.toFixed(1));
@@ -148,7 +214,7 @@ const PrimaryLoading = () => {
         glowPath,
         {
           opacity: 0.6,
-          duration: 0.3,
+          duration: 0.28,
           ease: "sine.inOut",
           yoyo: true,
           repeat: 1,
@@ -156,28 +222,37 @@ const PrimaryLoading = () => {
         "<",
       );
 
-      // 3. Check if the site is loaded:
-      //    - If loaded: fade black bg first, then finish the string unwind over the live Landing hero.
-      //    - If still loading: unwind on black and seamlessly loop again!
+      // 3. Synchronized readiness gate:
+      //    - Ready now: fade black bg first, then unwind "Alabhya" over the live Landing hero.
+      //    - Still loading: unwind cleanly and loop (if loading completes early during unwind,
+      //      bg fades immediately so that unwind becomes the final exit with zero wasted loop).
       tl.call(() => {
         if (disposed) return;
-        if (isSiteLoaded()) {
-          runExitSequence();
-        } else {
-          const unwindTl = gsap.timeline({
-            onComplete: () => {
-              if (!disposed) runLoopCycle();
-            },
-          });
-          activeTlRef.current = unwindTl;
 
-          unwindTl.to(state, {
-            offset: -totalLength,
-            duration: 0.9,
-            ease: "power2.inOut",
-            onUpdate: () => applyOffset(state.offset, false),
-          });
+        if (isSiteFullyLoaded()) {
+          runExitSequence();
+          return;
         }
+
+        phaseRef.current = "unwind";
+        const unwindTl = gsap.timeline({
+          onComplete: () => {
+            if (disposed) return;
+            if (bgFadeStartedRef.current) {
+              finishOverlay();
+            } else {
+              runLoopCycle();
+            }
+          },
+        });
+        activeTlRef.current = unwindTl;
+
+        unwindTl.to(state, {
+          offset: -totalLength,
+          duration: 0.85,
+          ease: "power2.inOut",
+          onUpdate: () => applyOffset(state.offset, false),
+        });
       });
     };
 

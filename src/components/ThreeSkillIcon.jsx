@@ -134,7 +134,7 @@ const ThreeSkillIcon = ({ tag, isHovered = false }) => {
   }, [tag, isHovered]);
 
   return (
-    <div className="w-12 h-12 rounded-xl bg-slate-900/90 border border-slate-700/80 flex items-center justify-center shadow-inner overflow-hidden relative group-hover:border-cyan-400/80 transition-colors">
+    <div className="w-12 h-12 rounded-xl bg-[#14141d]/95 border border-white/10 flex items-center justify-center shadow-inner overflow-hidden relative group-hover:border-[#ff4d5a]/70 transition-colors">
       <div ref={mountRef} className="w-12 h-12 flex items-center justify-center" />
     </div>
   );

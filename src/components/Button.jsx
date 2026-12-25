@@ -15,7 +15,7 @@ const MOBILE_ANCHOR = { x: 960, y: 770 };
 
 const computePosition = (isMobile) => {
   if (typeof window === "undefined") {
-    return { left: 0, top: 0, size: 54 };
+    return { left: 0, top: 0, size: 56 };
   }
 
   const vw = window.innerWidth;
@@ -25,7 +25,7 @@ const computePosition = (isMobile) => {
   const offsetY = (vh - FRAME_H * scale) / 2;
 
   const anchor = isMobile ? MOBILE_ANCHOR : DESKTOP_ANCHOR;
-  const size = Math.round(Math.max(46, Math.min(58, 54 * scale)));
+  const size = Math.round(Math.max(48, Math.min(60, 56 * scale)));
 
   const half = size / 2;
   const rawX = offsetX + anchor.x * scale;
@@ -78,6 +78,8 @@ const Button = ({ show, onClick, isMobile = false }) => {
     height: `${pos.size}px`,
   };
 
+  const craterSize = Math.max(38, pos.size - 8);
+
   return (
     <div style={positionStyle} className="fixed z-[100]">
       <div
@@ -95,36 +97,41 @@ const Button = ({ show, onClick, isMobile = false }) => {
           onKeyDown={handleKeyDown}
           className="group relative inline-flex items-center justify-end cursor-pointer select-none focus:outline-none"
         >
-          {/* Pulsing indicator rings anchored on the circular play core */}
+          {/* Crimson-coral pulsing radar rings matching the website theme */}
           <span
             aria-hidden="true"
             style={ringStyle}
-            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 rounded-full border-2 border-emerald-400/80 runner-radar-1 group-hover:opacity-0 group-hover:[animation-play-state:paused] transition-opacity duration-300"
+            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 rounded-full border-2 border-[#ff5e6c]/80 runner-radar-1 group-hover:opacity-0 group-hover:[animation-play-state:paused] transition-opacity duration-300"
           />
           <span
             aria-hidden="true"
             style={ringStyle}
-            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 rounded-full bg-emerald-400/30 runner-radar-2 group-hover:opacity-0 group-hover:[animation-play-state:paused] transition-opacity duration-300"
+            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 rounded-full bg-[#ff4d5a]/28 runner-radar-2 group-hover:opacity-0 group-hover:[animation-play-state:paused] transition-opacity duration-300"
           />
 
-          {/* Circular Code Runner button that expands horizontally into a pill on hover */}
+          {/* Raised 3D outer rim pill (expands horizontally on hover to reveal text) */}
           <div
             style={{ height: `${pos.size}px`, minWidth: `${pos.size}px` }}
-            className="relative flex items-center rounded-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 text-slate-950 ring-1 ring-inset ring-emerald-100/70 runner-breathe transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] px-0 group-hover:pl-4 group-hover:pr-1 active:scale-95 overflow-hidden"
+            className="relative flex items-center justify-end rounded-full crater-shell runner-breathe transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] p-[3px] group-hover:pl-5 active:scale-95 overflow-hidden"
           >
             {/* Hover label smoothly expanding horizontally */}
-            <span className="max-w-0 opacity-0 group-hover:max-w-[230px] group-hover:opacity-100 group-hover:mr-2.5 overflow-hidden whitespace-nowrap font-mono text-xs sm:text-sm font-semibold tracking-tight text-slate-950 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+            <span className="max-w-0 opacity-0 group-hover:max-w-[230px] group-hover:opacity-100 group-hover:mr-3 overflow-hidden whitespace-nowrap font-mono text-xs sm:text-sm font-semibold tracking-tight text-[#ffe6ea] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
               Click to execute the code
             </span>
 
-            {/* Fixed circular icon core */}
+            {/* Concave 3D Moon-Crater well housing the Code Runner play icon */}
             <span
-              style={ringStyle}
-              className="flex items-center justify-center shrink-0 rounded-full group-hover:scale-90 group-hover:bg-slate-950/15 transition-all duration-300"
+              style={{ width: `${craterSize}px`, height: `${craterSize}px` }}
+              className="relative flex items-center justify-center shrink-0 rounded-full crater-well transition-transform duration-300 group-hover:scale-95"
             >
+              {/* Subtle specular crescent glint along bottom-right inner crater wall */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[2px] rounded-full border-b border-r border-[#ffd6de]/45 opacity-85"
+              />
               <Play
-                className="w-[46%] h-[46%] translate-x-[1.5px] fill-slate-950 text-slate-950 transition-transform duration-300 group-hover:scale-110"
-                strokeWidth={2.2}
+                className="relative z-10 w-[44%] h-[44%] translate-x-[1.5px] fill-[#fff5f6] text-[#fff5f6] drop-shadow-[2px_3px_4px_rgba(12,3,8,0.8)] transition-transform duration-300 group-hover:scale-110"
+                strokeWidth={2}
               />
             </span>
           </div>

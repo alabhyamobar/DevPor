@@ -23,26 +23,26 @@ const ThreeSkillCanvas = ({ category = "mern" }) => {
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
     scene.add(ambientLight);
 
-    const dirLight = new THREE.DirectionalLight(0x00f0ff, 2.5);
+    const dirLight = new THREE.DirectionalLight(0xff4d5a, 2.6);
     dirLight.position.set(5, 5, 5);
     scene.add(dirLight);
 
-    const pointLight = new THREE.PointLight(0xa855f7, 3, 10);
+    const pointLight = new THREE.PointLight(0x38bdf8, 2.8, 10);
     pointLight.position.set(-3, -2, 2);
     scene.add(pointLight);
 
     let geometry;
-    let mainColor = 0x00f0ff;
+    let mainColor = 0xff4d5a;
 
     if (category === "genai") {
       geometry = new THREE.IcosahedronGeometry(1.6, 1);
-      mainColor = 0xc084fc; 
+      mainColor = 0xff758f;
     } else if (category === "mern") {
       geometry = new THREE.TorusKnotGeometry(1.2, 0.35, 64, 16);
-      mainColor = 0x38bdf8; 
+      mainColor = 0xff4d5a;
     } else {
       geometry = new THREE.OctahedronGeometry(1.6, 1);
-      mainColor = 0xf59e0b; 
+      mainColor = 0x38bdf8;
     }
 
     const wireframeMat = new THREE.MeshBasicMaterial({

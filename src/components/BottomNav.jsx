@@ -35,7 +35,7 @@ const BottomNav = ({ openWindows, onOpenWindow, activeWindowId }) => {
   ];
 
   return (
-    <div className="absolute h-14 px-4 py-2 backdrop-blur-2xl bg-[#181822]/92 border border-white/12 z-[90] bottom-4 left-1/2 -translate-x-1/2 rounded-full flex justify-center items-center gap-2.5 md:gap-3.5 shadow-[0_16px_42px_rgba(0,0,0,0.7)]">
+    <div className="absolute h-14 max-w-[calc(100vw-24px)] px-3 sm:px-4 py-2 backdrop-blur-2xl bg-[#181822]/92 border border-white/12 z-[90] bottom-4 left-1/2 -translate-x-1/2 rounded-full flex justify-center items-center gap-2 sm:gap-3.5 shadow-[0_16px_42px_rgba(0,0,0,0.7)]">
       {/* App Launcher Icons (Moe Rounded Pill Dock) */}
       <div className="flex items-center gap-2.5 md:gap-3 pr-3 border-r border-white/12">
         {appItems.map((item) => {
