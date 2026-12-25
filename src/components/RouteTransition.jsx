@@ -5,15 +5,34 @@ import gsap from "gsap";
 const RouteTransition = ({ children }) => {
   const location = useLocation();
   const [displayLocation, setDisplayLocation] = useState(location);
+  const lastPathRef = useRef(location.pathname);
+  const timelineRef = useRef(null);
   const contentRef = useRef(null);
   const columnsRef = useRef([]);
   const textRef = useRef(null);
 
+  // Clean up any running timeline only on unmount
   useEffect(() => {
-    if (location.pathname === displayLocation.pathname) return;
+    return () => {
+      timelineRef.current?.kill();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (location.pathname === lastPathRef.current) return;
+    lastPathRef.current = location.pathname;
+
+    // Kill any interrupted previous transition cleanly
+    if (timelineRef.current) {
+      timelineRef.current.kill();
+      timelineRef.current = null;
+    }
 
     // Seamless zoom-scale handoff from Landing's Enter Desktop screen into /desktop
     if (location.state?.zoomTransition) {
+      gsap.set(columnsRef.current, { y: "-100%" });
+      gsap.set(textRef.current, { opacity: 0 });
+
       const rafId = requestAnimationFrame(() => {
         setDisplayLocation(location);
 
@@ -35,11 +54,17 @@ const RouteTransition = ({ children }) => {
       return () => cancelAnimationFrame(rafId);
     }
 
+    gsap.set(columnsRef.current, { y: "-100%" });
+    gsap.set(textRef.current, { opacity: 0 });
+
     const tl = gsap.timeline({
       onComplete: () => {
+        timelineRef.current = null;
         gsap.set(columnsRef.current, { y: "-100%" });
+        gsap.set(textRef.current, { opacity: 0 });
       },
     });
+    timelineRef.current = tl;
 
     tl.to(columnsRef.current, {
       y: "0%",
@@ -82,11 +107,7 @@ const RouteTransition = ({ children }) => {
       },
       "-=0.1",
     );
-
-    return () => {
-      tl.kill();
-    };
-  }, [location, displayLocation.pathname]);
+  }, [location]);
 
   return (
     <div className="relative w-full min-h-screen">
