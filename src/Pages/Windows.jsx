@@ -1,87 +1,114 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import gsap from "gsap";
 import BootLoader from "../components/BootLoader";
 import ArchWindow from "../components/ArchWindow";
 
-function getTransformToQuad(x0, y0, x1, y1, x2, y2, x3, y3) {
-  const dx1 = x1 - x2, dy1 = y1 - y2;
-  const dx2 = x3 - x2, dy2 = y3 - y2;
-  const sx = x0 - x1 + x2 - x3;
-  const sy = y0 - y1 + y2 - y3;
+const FRAME_W = 1920;
+const FRAME_H = 1080;
 
-  const g = (sx * dy2 - dx2 * sy) / (dx1 * dy2 - dx2 * dy1);
-  const h = (dx1 * sy - sx * dy1) / (dx1 * dy2 - dx2 * dy1);
+// Exact inner monitor screen bounds on hero/scroll/frame_0120.webp
+const DESKTOP_SCREEN = { x0: 90, y0: 0, x1: 1802, y1: 1080 };
+// Inner phone screen bounds on mobile_webp50/frame_0192.webp
+const MOBILE_SCREEN = { x0: 726, y0: 72, x1: 1200, y1: 984 };
 
-  const a = x1 - x0 + g * x1;
-  const b = x3 - x0 + h * x3;
-  const c = x0;
-  const d = y1 - y0 + g * y1;
-  const e = y3 - y0 + h * y3;
-  const f = y0;
+const computeScreenRect = () => {
+  if (typeof window === "undefined") {
+    return { left: 0, top: 0, width: 1280, height: 720, isMobile: false };
+  }
 
-  return [a, d, 0, g, b, e, 0, h, 0, 0, 1, 0, c, f, 0, 1];
-}
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const isMobile = vw < 1024;
+  const scale = Math.max(vw / FRAME_W, vh / FRAME_H);
+  const offsetX = (vw - FRAME_W * scale) / 2;
+  const offsetY = (vh - FRAME_H * scale) / 2;
 
-const relativeCorners = [
-  { rx: 505 / 1536, ry: 97 / 864 },
-  { rx: 1341 / 1536, ry: 70 / 864 },
-  { rx: 1344 / 1536, ry: 759 / 864 },
-  { rx: 515 / 1536, ry: 710 / 864 },
-];
+  const box = isMobile ? MOBILE_SCREEN : DESKTOP_SCREEN;
+  const left = Math.max(0, offsetX + box.x0 * scale);
+  const top = Math.max(0, offsetY + box.y0 * scale);
+  const right = Math.min(vw, offsetX + box.x1 * scale);
+  const bottom = Math.min(vh, offsetY + box.y1 * scale);
+
+  return {
+    left,
+    top,
+    width: Math.max(200, right - left),
+    height: Math.max(200, bottom - top),
+    isMobile,
+  };
+};
 
 const Windows = ({ show }) => {
   const [bootComplete, setBootComplete] = useState(false);
-  const [windowSize, setWindowSize] = useState({ w: window.innerWidth, h: window.innerHeight });
+  const [isZooming, setIsZooming] = useState(false);
+  const [rect, setRect] = useState(computeScreenRect);
+  const screenRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleResize = () => {
-      setWindowSize({ w: window.innerWidth, h: window.innerHeight });
+      if (!isZooming) setRect(computeScreenRect());
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, [isZooming]);
+
+  const handleZoomToDesktop = () => {
+    if (isZooming) return;
+    setIsZooming(true);
+
+    const el = screenRef.current;
+    if (!el) {
+      navigate("/desktop", { state: { zoomTransition: true } });
+      return;
+    }
+
+    gsap.to(el, {
+      left: 0,
+      top: 0,
+      width: window.innerWidth,
+      height: window.innerHeight,
+      borderRadius: 0,
+      scale: 1.06,
+      duration: 0.68,
+      ease: "power3.inOut",
+      onComplete: () => {
+        navigate("/desktop", { state: { zoomTransition: true } });
+      },
+    });
+  };
 
   if (!show) return null;
 
-  const corners = relativeCorners.map(c => ({
-    x: c.rx * windowSize.w,
-    y: c.ry * windowSize.h,
-  }));
-
-  const w = 700;
-  const h = 540;
-  
-  const m = getTransformToQuad(
-    corners[0].x, corners[0].y,
-    corners[1].x, corners[1].y,
-    corners[2].x, corners[2].y,
-    corners[3].x, corners[3].y
-  );
-  
-  const matrixStr = `matrix3d(${m.map(v => v.toFixed(6)).join(", ")})`;
-
   return (
-    <div className="fixed inset-0 z-[50] pointer-events-none">
+    <div
+      className={`fixed inset-0 pointer-events-none ${
+        isZooming ? "z-[200]" : "z-[50]"
+      }`}
+    >
       <div
-        className="absolute pointer-events-auto"
+        ref={screenRef}
+        className={`absolute pointer-events-auto bg-[#16161f] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.65)] will-change-transform ${
+          rect.isMobile ? "rounded-[26px]" : "rounded-[4px]"
+        }`}
         style={{
-          left: "0px",
-          top: "0px",
-          width: `${windowSize.w}px`,
-          height: `${windowSize.h}px`,
+          left: `${rect.left}px`,
+          top: `${rect.top}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
         }}
       >
-        <div
-          className="absolute bg-black overflow-hidden"
-          style={{
-            width: `${w}px`,
-            height: `${h}px`,
-            transformOrigin: "0 0",
-            transform: `${matrixStr} scale3d(${1/w}, ${1/h}, 1)`
-          }}
-        >
-          {bootComplete ? null : (<BootLoader onComplete={() => setBootComplete(true)} />)}
-          {bootComplete ? (<ArchWindow />) : null}
-        </div>
+        {bootComplete ? (
+          <div className="w-full h-full anime-fade-in">
+            <ArchWindow
+              isZooming={isZooming}
+              onEnterDesktop={handleZoomToDesktop}
+            />
+          </div>
+        ) : (
+          <BootLoader onComplete={() => setBootComplete(true)} />
+        )}
       </div>
     </div>
   );

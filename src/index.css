@@ -110,3 +110,191 @@ button.learn-more:active::before {
     overflow: hidden;
     flex-shrink: 0;
 }
+
+@keyframes runner-radar {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes runner-breathe {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 8px 28px rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.14), 0 10px 36px rgba(16, 185, 129, 0.55);
+  }
+}
+
+.runner-radar-1 {
+  animation: runner-radar 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.runner-radar-2 {
+  animation: runner-radar 2s cubic-bezier(0.22, 1, 0.36, 1) 0.9s infinite;
+}
+
+.runner-breathe {
+  animation: runner-breathe 2.4s ease-in-out infinite;
+}
+
+.moe-halftone {
+  background-image: radial-gradient(rgba(255, 77, 90, 0.22) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@keyframes moe-petal-fall {
+  0% {
+    transform: translate3d(0, -10%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(28px, 52vh, 0) rotate(160deg);
+    opacity: 0.55;
+  }
+  88% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(-18px, 110vh, 0) rotate(330deg);
+    opacity: 0;
+  }
+}
+
+.moe-petal {
+  animation: moe-petal-fall 10s linear infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes anime-slash {
+  0% {
+    transform: translate(-120%, -50%) rotate(-18deg) scaleX(0.2);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(120%, -50%) rotate(-18deg) scaleX(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes anime-pane-in {
+  0% {
+    transform: translate(var(--tx), var(--ty)) scale(0.45) rotate(var(--rot));
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes anime-impact {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes anime-win-orbit {
+  0% {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    transform: rotate(340deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+}
+
+@keyframes anime-hud-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes anime-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes anime-fade-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.anime-slash {
+  animation: anime-slash 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.anime-pane-in {
+  animation: anime-pane-in 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.anime-impact {
+  animation: anime-impact 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+}
+
+.anime-win-orbit {
+  animation: anime-win-orbit 1.9s cubic-bezier(0.5, 0.12, 0.5, 0.88) infinite;
+}
+
+.anime-hud-spin {
+  animation: anime-hud-spin 16s linear infinite;
+}
+
+.anime-hud-spin-rev {
+  animation: anime-hud-spin 22s linear reverse infinite;
+}
+
+.anime-sheen {
+  animation: anime-sheen 1.4s ease-in-out infinite;
+}
+
+.anime-fade-in {
+  animation: anime-fade-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

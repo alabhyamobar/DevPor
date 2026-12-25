@@ -4,131 +4,103 @@ import { User, Folder, Terminal, Gamepad2 } from "lucide-react";
 
 const BottomNav = ({ openWindows, onOpenWindow, activeWindowId }) => {
   const isAppOpen = (id) => openWindows.some((w) => w.id === id && w.isOpen);
-  const isAppMinimized = (id) => openWindows.some((w) => w.id === id && w.isOpen && w.isMinimized);
+  const isAppMinimized = (id) =>
+    openWindows.some((w) => w.id === id && w.isOpen && w.isMinimized);
+
+  const appItems = [
+    {
+      id: "about",
+      title: "About Me",
+      Icon: User,
+      badge: "bg-gradient-to-br from-[#ff5e6c] to-[#e63950] text-white",
+    },
+    {
+      id: "projects",
+      title: "Projects Explorer",
+      Icon: Folder,
+      badge: "bg-gradient-to-br from-[#ff4d5a] to-[#c81d3d] text-white",
+    },
+    {
+      id: "contact",
+      title: "Terminal (contact.sh)",
+      Icon: Terminal,
+      badge: "bg-gradient-to-br from-[#38bdf8] to-[#0284c7] text-white",
+    },
+    {
+      id: "flappy",
+      title: "Flappy Moe Arcade",
+      Icon: Gamepad2,
+      badge: "bg-gradient-to-br from-[#a855f7] to-[#7e22ce] text-white",
+    },
+  ];
 
   return (
-    <div className="absolute h-16 px-5 py-2.5 backdrop-blur-2xl bg-[#0B132B]/85 border border-cyan-500/40 z-[90] bottom-5 left-1/2 transform -translate-x-1/2 rounded-2xl flex justify-center items-center gap-4 md:gap-6 shadow-2xl shadow-cyan-950/60">
-      
-      <div className="flex items-center gap-3 md:gap-4 pr-4 border-r border-slate-700/70">
-        
-        <button
-          onClick={() => onOpenWindow("about")}
-          className={`relative group p-2.5 rounded-xl transition-all duration-300 hover:scale-125 hover:-translate-y-2 cursor-pointer ${
-            activeWindowId === "about" && !isAppMinimized("about")
-              ? "bg-cyan-500/30 text-cyan-300 border border-cyan-400/60 shadow-lg shadow-cyan-500/30"
-              : "text-slate-300 hover:text-cyan-300 hover:bg-cyan-950/60"
-          }`}
-          title="About Me"
-        >
-          <User className="w-6 h-6 group-hover:rotate-6 transition-transform duration-300" />
-          {isAppOpen("about") && (
-            <span
-              className={`absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 rounded-full transition-all duration-300 ${
-                isAppMinimized("about")
-                  ? "w-1.5 h-1.5 bg-slate-400"
-                  : "w-2 h-2 bg-cyan-400 shadow-sm shadow-cyan-400 ring-2 ring-cyan-400/40"
-              }`}
-            />
-          )}
-        </button>
+    <div className="absolute h-14 px-4 py-2 backdrop-blur-2xl bg-[#181822]/92 border border-white/12 z-[90] bottom-4 left-1/2 -translate-x-1/2 rounded-full flex justify-center items-center gap-2.5 md:gap-3.5 shadow-[0_16px_42px_rgba(0,0,0,0.7)]">
+      {/* App Launcher Icons (Moe Rounded Pill Dock) */}
+      <div className="flex items-center gap-2.5 md:gap-3 pr-3 border-r border-white/12">
+        {appItems.map((item) => {
+          const { id, title, badge } = item;
+          const active = activeWindowId === id && !isAppMinimized(id);
+          const open = isAppOpen(id);
+          const minimized = isAppMinimized(id);
 
-        
-        <button
-          onClick={() => onOpenWindow("projects")}
-          className={`relative group p-2.5 rounded-xl transition-all duration-300 hover:scale-125 hover:-translate-y-2 cursor-pointer ${
-            activeWindowId === "projects" && !isAppMinimized("projects")
-              ? "bg-blue-500/30 text-blue-300 border border-blue-400/60 shadow-lg shadow-blue-500/30"
-              : "text-slate-300 hover:text-blue-300 hover:bg-blue-950/60"
-          }`}
-          title="Projects Explorer"
-        >
-          <Folder className="w-6 h-6 group-hover:rotate-6 transition-transform duration-300" />
-          {isAppOpen("projects") && (
-            <span
-              className={`absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 rounded-full transition-all duration-300 ${
-                isAppMinimized("projects")
-                  ? "w-1.5 h-1.5 bg-slate-400"
-                  : "w-2 h-2 bg-blue-400 shadow-sm shadow-blue-400 ring-2 ring-blue-400/40"
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onOpenWindow(id)}
+              title={title}
+              className={`relative group w-10 h-10 rounded-full flex! items-center justify-center transition-all duration-300 hover:scale-120 hover:-translate-y-1.5 cursor-pointer ${badge} ${
+                active
+                  ? "ring-2 ring-white/80 shadow-[0_0_16px_rgba(255,77,90,0.55)]"
+                  : "opacity-90 hover:opacity-100 shadow-md"
               }`}
-            />
-          )}
-        </button>
-
-        
-        <button
-          onClick={() => onOpenWindow("contact")}
-          className={`relative group p-2.5 rounded-xl transition-all duration-300 hover:scale-125 hover:-translate-y-2 cursor-pointer ${
-            activeWindowId === "contact" && !isAppMinimized("contact")
-              ? "bg-emerald-500/30 text-emerald-300 border border-emerald-400/60 shadow-lg shadow-emerald-500/30"
-              : "text-slate-300 hover:text-emerald-300 hover:bg-emerald-950/60"
-          }`}
-          title="Terminal Contact (contact.sh)"
-        >
-          <Terminal className="w-6 h-6 group-hover:rotate-6 transition-transform duration-300" />
-          {isAppOpen("contact") && (
-            <span
-              className={`absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 rounded-full transition-all duration-300 ${
-                isAppMinimized("contact")
-                  ? "w-1.5 h-1.5 bg-slate-400"
-                  : "w-2 h-2 bg-emerald-400 shadow-sm shadow-emerald-400 ring-2 ring-emerald-400/40"
-              }`}
-            />
-          )}
-        </button>
-
-        
-        <button
-          onClick={() => onOpenWindow("flappy")}
-          className={`relative group p-2.5 rounded-xl transition-all duration-300 hover:scale-125 hover:-translate-y-2 cursor-pointer ${
-            activeWindowId === "flappy" && !isAppMinimized("flappy")
-              ? "bg-red-500/30 text-red-300 border border-red-400/60 shadow-lg shadow-red-500/30"
-              : "text-slate-300 hover:text-red-300 hover:bg-red-950/60"
-          }`}
-          title="Flappy Arch Arcade Game"
-        >
-          <Gamepad2 className="w-6 h-6 group-hover:rotate-6 transition-transform duration-300" />
-          {isAppOpen("flappy") && (
-            <span
-              className={`absolute -bottom-1.5 left-1/2 transform -translate-x-1/2 rounded-full transition-all duration-300 ${
-                isAppMinimized("flappy")
-                  ? "w-1.5 h-1.5 bg-slate-400"
-                  : "w-2 h-2 bg-red-400 shadow-sm shadow-red-400 ring-2 ring-red-400/40"
-              }`}
-            />
-          )}
-        </button>
+            >
+              <item.Icon className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+              {open && (
+                <span
+                  className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full transition-all duration-300 ${
+                    minimized
+                      ? "w-1.5 h-1.5 bg-slate-400"
+                      : "w-3.5 h-1 bg-[#ff4d5a] shadow-[0_0_8px_#ff4d5a]"
+                  }`}
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      
-      <div className="flex items-center gap-3 md:gap-4">
+      {/* Social Links */}
+      <div className="flex items-center gap-2 md:gap-2.5">
         <a
           href="https://github.com/alabhyamobar"
           target="_blank"
           rel="noopener noreferrer"
-          className="group p-2.5 rounded-xl text-slate-300 hover:text-purple-300 hover:bg-purple-950/60 hover:scale-125 hover:-translate-y-2 transition-all duration-300"
+          className="w-9 h-9 rounded-full bg-[#242432] hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 hover:text-white hover:scale-115 hover:-translate-y-1 transition-all duration-200"
           title="GitHub Profile"
         >
-          <FaGithub className="text-2xl group-hover:rotate-6 transition-transform duration-300" />
+          <FaGithub className="text-lg" />
         </a>
 
         <a
           href="https://www.linkedin.com/in/alabhya-mobar-8b44b3307/"
           target="_blank"
           rel="noopener noreferrer"
-          className="group p-2.5 rounded-xl text-slate-300 hover:text-sky-300 hover:bg-sky-950/60 hover:scale-125 hover:-translate-y-2 transition-all duration-300"
+          className="w-9 h-9 rounded-full bg-[#242432] hover:bg-[#38bdf8]/25 border border-white/10 flex items-center justify-center text-[#38bdf8] hover:scale-115 hover:-translate-y-1 transition-all duration-200"
           title="LinkedIn Profile"
         >
-          <FaLinkedin className="text-2xl group-hover:rotate-6 transition-transform duration-300" />
+          <FaLinkedin className="text-lg" />
         </a>
 
         <a
           href="https://www.instagram.com/alabhyamobar/"
           target="_blank"
           rel="noopener noreferrer"
-          className="group p-2.5 rounded-xl text-slate-300 hover:text-pink-300 hover:bg-pink-950/60 hover:scale-125 hover:-translate-y-2 transition-all duration-300"
+          className="w-9 h-9 rounded-full bg-[#242432] hover:bg-[#ff4d5a]/25 border border-white/10 flex items-center justify-center text-[#fb7185] hover:scale-115 hover:-translate-y-1 transition-all duration-200"
           title="Instagram Profile"
         >
-          <FaInstagram className="text-2xl group-hover:rotate-6 transition-transform duration-300" />
+          <FaInstagram className="text-lg" />
         </a>
       </div>
     </div>

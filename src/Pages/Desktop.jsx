@@ -1,5 +1,14 @@
-import React, { useState, useEffect } from "react";
-import { User, Folder, Terminal, Github, Linkedin, Instagram, Image as ImageIcon, Sparkles, Gamepad2 } from "lucide-react";
+import React, { useState } from "react";
+import {
+  User,
+  Folder,
+  Terminal,
+  Github,
+  Linkedin,
+  Instagram,
+  Image as ImageIcon,
+  Gamepad2,
+} from "lucide-react";
 import TopBar from "../components/TopBar";
 import BottomNav from "../components/BottomNav";
 import DesktopWindow from "../components/DesktopWindow";
@@ -10,73 +19,83 @@ import FlappyBirdGame from "../components/FlappyBirdGame";
 import { initSoothingAudio } from "../utils/soothingAudio";
 
 const wallpapers = [
+  { name: "Moe Crimson Anime", type: "moe" },
   { name: "Japanese Fuji Sakura Dark", url: "/images/japanese_fuji.png" },
   { name: "Japanese Light Sunrise", url: "/images/japanese_light.png" },
   { name: "Japanese Torii Night", url: "/images/japanese_torii.png" },
   { name: "Cyberpunk Arch Neon", url: "/images/arch_wallpaper.png" },
-  { name: "Classic Dark Arch", url: "/images/archbg.jpg" }
+  { name: "Classic Dark Arch", url: "/images/archbg.jpg" },
+];
+
+const sakuraPetals = [
+  { left: "8%", delay: "0s", duration: "11s", size: 12 },
+  { left: "22%", delay: "3.1s", duration: "13s", size: 9 },
+  { left: "41%", delay: "1.5s", duration: "10.5s", size: 11 },
+  { left: "63%", delay: "4.8s", duration: "12s", size: 10 },
+  { left: "82%", delay: "2.2s", duration: "11.5s", size: 12 },
+  { left: "93%", delay: "5.5s", duration: "9.8s", size: 8 },
 ];
 
 const desktopIcons = [
   {
     id: "about",
-    name: "About Me.desktop",
+    name: "About Me",
     icon: User,
-    color: "bg-cyan-500/20 text-cyan-400 border-cyan-500/40",
-    action: "window"
+    tile: "bg-gradient-to-br from-[#ff5e6c] to-[#e63950] text-white border-[#ff8fa0]/40 shadow-[#ff4757]/30",
+    action: "window",
   },
   {
     id: "projects",
-    name: "Projects.desktop",
+    name: "Projects",
     icon: Folder,
-    color: "bg-blue-500/20 text-blue-400 border-blue-500/40",
-    action: "window"
+    tile: "bg-gradient-to-br from-[#ff525e] to-[#d92642] text-white border-[#ff858f]/40 shadow-[#ff4757]/30",
+    action: "window",
   },
   {
     id: "contact",
     name: "contact.sh",
     icon: Terminal,
-    color: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
-    action: "window"
+    tile: "bg-[#1d1d28]/90 text-[#38bdf8] border-[#38bdf8]/40 shadow-black/50",
+    action: "window",
   },
   {
     id: "flappy",
-    name: "Flappy Bird.game",
+    name: "Flappy Moe",
     icon: Gamepad2,
-    color: "bg-red-500/20 text-red-400 border-red-500/40",
-    action: "window"
+    tile: "bg-gradient-to-br from-[#fb7185] to-[#e11d48] text-white border-[#fda4af]/40 shadow-rose-500/30",
+    action: "window",
   },
   {
     id: "wallpaper",
-    name: "Wallpaper.desktop",
+    name: "Themes",
     icon: ImageIcon,
-    color: "bg-amber-500/20 text-amber-400 border-amber-500/40",
-    action: "wallpaper"
+    tile: "bg-[#1d1d28]/90 text-[#ff6b78] border-[#ff4d5a]/40 shadow-black/50",
+    action: "wallpaper",
   },
   {
     id: "github",
-    name: "GitHub.link",
+    name: "GitHub",
     icon: Github,
-    color: "bg-purple-500/20 text-purple-400 border-purple-500/40",
+    tile: "bg-[#1d1d28]/90 text-slate-100 border-white/15 shadow-black/50",
     action: "link",
-    url: "https://github.com/alabhyamobar"
+    url: "https://github.com/alabhyamobar",
   },
   {
     id: "linkedin",
-    name: "LinkedIn.link",
+    name: "LinkedIn",
     icon: Linkedin,
-    color: "bg-sky-500/20 text-sky-400 border-sky-500/40",
+    tile: "bg-[#1d1d28]/90 text-[#38bdf8] border-[#38bdf8]/35 shadow-black/50",
     action: "link",
-    url: "https://www.linkedin.com/in/alabhya-mobar-8b44b3307/"
+    url: "https://www.linkedin.com/in/alabhya-mobar-8b44b3307/",
   },
   {
     id: "instagram",
-    name: "Instagram.link",
+    name: "Instagram",
     icon: Instagram,
-    color: "bg-pink-500/20 text-pink-400 border-pink-500/40",
+    tile: "bg-gradient-to-br from-[#ff5e6c]/90 to-[#c026d3]/85 text-white border-pink-300/35 shadow-pink-500/25",
     action: "link",
-    url: "https://www.instagram.com/alabhyamobar/"
-  }
+    url: "https://www.instagram.com/alabhyamobar/",
+  },
 ];
 
 const Desktop = () => {
@@ -87,44 +106,44 @@ const Desktop = () => {
   const [windows, setWindows] = useState([
     {
       id: "about",
-      title: "alabhya@archlinux: ~/about-me",
+      title: "DevPor 11 — About Me",
       icon: User,
       isOpen: false,
       isMinimized: false,
       isMaximized: false,
       zIndex: 1,
-      defaultSize: { w: 900, h: 600 }
+      defaultSize: { w: 900, h: 600 },
     },
     {
       id: "projects",
-      title: "File Manager - /home/alabhya/projects",
+      title: "Explorer — /home/alabhya/projects",
       icon: Folder,
       isOpen: false,
       isMinimized: false,
       isMaximized: false,
       zIndex: 2,
-      defaultSize: { w: 920, h: 620 }
+      defaultSize: { w: 920, h: 620 },
     },
     {
       id: "contact",
-      title: "alabhya@archlinux: ~/contact.sh",
+      title: "Terminal — ~/contact.sh",
       icon: Terminal,
       isOpen: false,
       isMinimized: false,
       isMaximized: false,
       zIndex: 3,
-      defaultSize: { w: 800, h: 540 }
+      defaultSize: { w: 800, h: 540 },
     },
     {
       id: "flappy",
-      title: "Flappy Arch - Retro Arcade Game",
+      title: "Flappy Moe — Retro Arcade",
       icon: Gamepad2,
       isOpen: false,
       isMinimized: false,
       isMaximized: false,
       zIndex: 4,
-      defaultSize: { w: 500, h: 540 }
-    }
+      defaultSize: { w: 500, h: 540 },
+    },
   ]);
 
   const cycleWallpaper = () => {
@@ -144,17 +163,19 @@ const Desktop = () => {
             ...win,
             isOpen: true,
             isMinimized: false,
-            zIndex: nextZ
+            zIndex: nextZ,
           };
         }
         return win;
-      })
+      }),
     );
   };
 
   const handleCloseWindow = (id) => {
     setWindows((prev) =>
-      prev.map((win) => (win.id === id ? { ...win, isOpen: false, isMinimized: false } : win))
+      prev.map((win) =>
+        win.id === id ? { ...win, isOpen: false, isMinimized: false } : win,
+      ),
     );
     if (activeWindowId === id) {
       setActiveWindowId(null);
@@ -163,7 +184,7 @@ const Desktop = () => {
 
   const handleMinimizeWindow = (id) => {
     setWindows((prev) =>
-      prev.map((win) => (win.id === id ? { ...win, isMinimized: true } : win))
+      prev.map((win) => (win.id === id ? { ...win, isMinimized: true } : win)),
     );
     if (activeWindowId === id) {
       setActiveWindowId(null);
@@ -173,8 +194,8 @@ const Desktop = () => {
   const handleMaximizeWindow = (id) => {
     setWindows((prev) =>
       prev.map((win) =>
-        win.id === id ? { ...win, isMaximized: !win.isMaximized } : win
-      )
+        win.id === id ? { ...win, isMaximized: !win.isMaximized } : win,
+      ),
     );
     handleFocusWindow(id);
   };
@@ -184,37 +205,95 @@ const Desktop = () => {
     setMaxZIndex(nextZ);
     setActiveWindowId(id);
     setWindows((prev) =>
-      prev.map((win) => (win.id === id ? { ...win, zIndex: nextZ } : win))
+      prev.map((win) => (win.id === id ? { ...win, zIndex: nextZ } : win)),
     );
   };
 
-  const activeWinObj = windows.find((w) => w.id === activeWindowId && w.isOpen && !w.isMinimized);
+  const activeWinObj = windows.find(
+    (w) => w.id === activeWindowId && w.isOpen && !w.isMinimized,
+  );
   const currentWallpaper = wallpapers[wallpaperIdx];
 
   return (
     <div
       onClick={() => initSoothingAudio()}
-      className="h-screen w-screen overflow-hidden select-none bg-[#090D16] relative"
+      className="h-screen w-screen overflow-hidden select-none bg-[#16161f] relative"
     >
-      
-      <div
-        className="absolute inset-0 bg-cover bg-center transition-all duration-700 ease-in-out opacity-95 flex flex-col pointer-events-none"
-        style={{ backgroundImage: `url('${currentWallpaper.url}')` }}
-      >
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/40" />
-      </div>
+      {/* Wallpaper Layer: Default Moe Crimson-Obsidian Anime Theme or Image Wallpaper */}
+      {currentWallpaper.type === "moe" ? (
+        <div className="absolute inset-0 bg-[#16161f] pointer-events-none overflow-hidden">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 900"
+            preserveAspectRatio="xMidYMid slice"
+            className="absolute inset-0 w-full h-full"
+          >
+            <defs>
+              <linearGradient id="deskMoeA" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#ff4757" />
+                <stop offset="100%" stopColor="#cf1f3d" />
+              </linearGradient>
+              <linearGradient id="deskMoeB" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ff5e6c" />
+                <stop offset="100%" stopColor="#c41939" />
+              </linearGradient>
+            </defs>
+            {/* Top-right sweeping Moe crimson liquid wave */}
+            <path
+              d="M640,-80 C760,210 1050,180 1240,340 C1380,455 1450,330 1520,160 L1520,-80 Z"
+              fill="url(#deskMoeA)"
+              opacity="0.95"
+            />
+            {/* Bottom-left sweeping Moe crimson liquid wave */}
+            <path
+              d="M-80,410 C140,320 270,580 440,670 C610,760 700,520 880,630 C1020,715 990,940 990,960 L-80,960 Z"
+              fill="url(#deskMoeB)"
+              opacity="0.95"
+            />
+          </svg>
 
-      
+          {/* Subtle Anime Halftone Texture & Vertical Katakana Stamp */}
+          <div className="absolute inset-0 moe-halftone opacity-25" />
+          <div className="hidden md:flex absolute right-8 bottom-24 flex-col items-end gap-1 text-white/15 font-mono pointer-events-none">
+            <span className="text-4xl font-bold tracking-[0.2em]">モエ</span>
+            <span className="text-[11px] tracking-[0.35em] text-[#ff858f]/45">
+              DEVPOR 11 // ANIME EDITION
+            </span>
+          </div>
+
+          {/* Gentle Floating Anime Sakura Petals */}
+          {sakuraPetals.map((p, idx) => (
+            <span
+              key={idx}
+              className="moe-petal absolute -top-6 rounded-tl-full rounded-br-full bg-gradient-to-br from-[#ffd1dc] to-[#ff4d5a]/85 opacity-60"
+              style={{
+                left: p.left,
+                width: `${p.size}px`,
+                height: `${p.size * 0.65}px`,
+                animationDelay: p.delay,
+                animationDuration: p.duration,
+              }}
+            />
+          ))}
+        </div>
+      ) : (
+        <div
+          className="absolute inset-0 bg-cover bg-center transition-all duration-700 ease-in-out opacity-95 flex flex-col pointer-events-none"
+          style={{ backgroundImage: `url('${currentWallpaper.url}')` }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/50" />
+        </div>
+      )}
+
       <div className="relative h-full w-full flex flex-col z-10">
-        
         <TopBar
           activeWindowTitle={activeWinObj ? activeWinObj.title : null}
           onOpenWindow={handleOpenWindow}
           openWindows={windows}
         />
 
-        
-        <div className="flex-1 p-6 grid grid-flow-col auto-cols-max grid-rows-6 gap-6 items-start justify-start">
+        {/* Desktop Icons in Moe Coral-Red & Obsidian Style */}
+        <div className="flex-1 p-6 grid grid-flow-col auto-cols-max grid-rows-6 gap-5 items-start justify-start">
           {desktopIcons.map((item) => {
             const Icon = item.icon;
             return (
@@ -229,14 +308,14 @@ const Desktop = () => {
                     window.open(item.url, "_blank");
                   }
                 }}
-                className="group w-24 flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-900/40 hover:backdrop-blur-md transition-all duration-200 cursor-pointer text-center"
+                className="group w-24 flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-[#1a1a24]/65 hover:backdrop-blur-md border border-transparent hover:border-[#ff4d5a]/30 transition-all duration-200 cursor-pointer text-center"
               >
                 <div
-                  className={`w-14 h-14 rounded-2xl flex items-center justify-center border shadow-lg group-hover:scale-110 transition-transform duration-200 ${item.color}`}
+                  className={`w-14 h-14 rounded-2xl flex items-center justify-center border shadow-lg group-hover:scale-110 group-hover:-translate-y-0.5 transition-all duration-200 ${item.tile}`}
                 >
                   <Icon className="w-7 h-7" />
                 </div>
-                <span className="text-slate-100 text-xs font-mono group-hover:text-cyan-300 drop-shadow-[0_1.2px_1.2px_rgba(0,0,0,0.8)] truncate w-full">
+                <span className="text-slate-100 text-xs font-medium group-hover:text-[#ff858f] drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.9)] truncate w-full">
                   {item.name}
                 </span>
               </div>
@@ -244,7 +323,6 @@ const Desktop = () => {
           })}
         </div>
 
-        
         {windows.map((win) => (
           <DesktopWindow
             key={win.id}
@@ -274,7 +352,6 @@ const Desktop = () => {
           </DesktopWindow>
         ))}
 
-        
         <BottomNav
           openWindows={windows}
           onOpenWindow={handleOpenWindow}

@@ -5,57 +5,92 @@ import gsap from "gsap";
 const RouteTransition = ({ children }) => {
   const location = useLocation();
   const [displayLocation, setDisplayLocation] = useState(location);
-  const [isTransitioning, setIsTransitioning] = useState(false);
+  const contentRef = useRef(null);
   const columnsRef = useRef([]);
   const textRef = useRef(null);
 
   useEffect(() => {
     if (location.pathname === displayLocation.pathname) return;
 
-    setIsTransitioning(true);
+    // Seamless zoom-scale handoff from Landing's Enter Desktop screen into /desktop
+    if (location.state?.zoomTransition) {
+      const rafId = requestAnimationFrame(() => {
+        setDisplayLocation(location);
+
+        if (contentRef.current) {
+          gsap.fromTo(
+            contentRef.current,
+            { scale: 1.06, opacity: 0.85 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.45,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            },
+          );
+        }
+      });
+
+      return () => cancelAnimationFrame(rafId);
+    }
 
     const tl = gsap.timeline({
       onComplete: () => {
-        setIsTransitioning(false);
         gsap.set(columnsRef.current, { y: "-100%" });
-      }
+      },
     });
 
     tl.to(columnsRef.current, {
       y: "0%",
       duration: 0.45,
       stagger: 0.05,
-      ease: "power3.inOut"
+      ease: "power3.inOut",
     });
 
-    tl.to(textRef.current, {
-      opacity: 1,
-      duration: 0.25,
-      ease: "power2.out"
-    }, "-=0.2");
+    tl.to(
+      textRef.current,
+      {
+        opacity: 1,
+        duration: 0.25,
+        ease: "power2.out",
+      },
+      "-=0.2",
+    );
 
     tl.call(() => {
       setDisplayLocation(location);
     });
 
-    tl.to(textRef.current, {
-      opacity: 0,
-      duration: 0.2,
-      ease: "power2.in"
-    }, "+=0.1");
+    tl.to(
+      textRef.current,
+      {
+        opacity: 0,
+        duration: 0.2,
+        ease: "power2.in",
+      },
+      "+=0.1",
+    );
 
-    tl.to(columnsRef.current, {
-      y: "100%",
-      duration: 0.45,
-      stagger: 0.05,
-      ease: "power3.inOut"
-    }, "-=0.1");
+    tl.to(
+      columnsRef.current,
+      {
+        y: "100%",
+        duration: 0.45,
+        stagger: 0.05,
+        ease: "power3.inOut",
+      },
+      "-=0.1",
+    );
 
+    return () => {
+      tl.kill();
+    };
   }, [location, displayLocation.pathname]);
 
   return (
     <div className="relative w-full min-h-screen">
-      <div className="w-full min-h-screen">
+      <div ref={contentRef} className="w-full min-h-screen">
         {React.cloneElement(children, { location: displayLocation })}
       </div>
 
