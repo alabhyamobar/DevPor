@@ -13,9 +13,6 @@ const PrimaryLoading = () => {
   const bgRef = useRef(null);
   const pathRef = useRef(null);
   const highlightPathRef = useRef(null);
-  const glowPathRef = useRef(null);
-  const lightRef = useRef(null);
-  const sparkRef = useRef(null);
 
   const landingReadyRef = useRef(false);
   const windowLoadedRef = useRef(
@@ -33,8 +30,6 @@ const PrimaryLoading = () => {
     (landingReadyRef.current && windowLoadedRef.current && fontsReadyRef.current);
 
   const triggerEarlyBgFadeIfUnwinding = useCallback(() => {
-    // If site finishes loading right as an unwind is starting, fade the black bg immediately
-    // so the current unwind completes seamlessly over the live Landing scene without an extra loop.
     if (
       !isSiteFullyLoaded() ||
       phaseRef.current !== "unwind" ||
@@ -83,7 +78,6 @@ const PrimaryLoading = () => {
       fontsReadyRef.current = true;
     }
 
-    // Hard safety ceiling so offline/failed requests can never trap the user
     const safetyTimer = setTimeout(() => {
       if (!cancelled) {
         forceReadyRef.current = true;
@@ -99,38 +93,28 @@ const PrimaryLoading = () => {
   }, [triggerEarlyBgFadeIfUnwinding]);
 
   useEffect(() => {
-    // Lock scroll while the loading overlay is visible
     document.body.style.overflow = "hidden";
 
     const bg = bgRef.current;
     const path = pathRef.current;
     const highlightPath = highlightPathRef.current;
-    const glowPath = glowPathRef.current;
-    const light = lightRef.current;
-    const spark = sparkRef.current;
-    if (!bg || !path || !highlightPath || !glowPath) {
+    if (!bg || !path || !highlightPath) {
       document.body.style.overflow = "";
       return undefined;
     }
 
     let disposed = false;
     const totalLength = path.getTotalLength();
-    const allPaths = [path, highlightPath, glowPath];
+    const allPaths = [path, highlightPath];
 
     gsap.set(allPaths, {
       strokeDasharray: totalLength,
       strokeDashoffset: totalLength,
     });
 
-    const applyOffset = (offset, trackSpark) => {
+    const applyOffset = (offset) => {
       for (const p of allPaths) {
         p.style.strokeDashoffset = offset;
-      }
-      if (trackSpark && spark) {
-        const drawn = Math.max(0, Math.min(totalLength, totalLength - offset));
-        const pt = path.getPointAtLength(drawn);
-        spark.setAttribute("cx", pt.x);
-        spark.setAttribute("cy", pt.y);
       }
     };
 
@@ -166,7 +150,7 @@ const PrimaryLoading = () => {
           offset: -totalLength,
           duration: 0.95,
           ease: "power2.inOut",
-          onUpdate: () => applyOffset(unwindState.offset, false),
+          onUpdate: () => applyOffset(unwindState.offset),
         },
         "+=0.15",
       );
@@ -176,56 +160,24 @@ const PrimaryLoading = () => {
       if (disposed) return;
 
       phaseRef.current = "draw";
-      const state = { offset: totalLength, lightX: 160 };
-      applyOffset(totalLength, true);
-      if (light) light.setAttribute("x", "160");
+      const state = { offset: totalLength };
+      applyOffset(totalLength);
 
       const tl = gsap.timeline();
       activeTlRef.current = tl;
 
-      // 1. Draw the metallic cursive string left -> right
-      tl.to(spark, { opacity: 1, duration: 0.14, ease: "power1.out" }, 0);
-      tl.to(
-        state,
-        {
-          offset: 0,
-          duration: 1.85,
-          ease: "power1.inOut",
-          onUpdate: () => applyOffset(state.offset, true),
-        },
-        0,
-      );
-      tl.to(spark, { opacity: 0, duration: 0.22, ease: "power2.out" }, "-=0.2");
+      // 1. Draw the satin-metallic cursive string left -> right
+      tl.to(state, {
+        offset: 0,
+        duration: 1.85,
+        ease: "power1.inOut",
+        onUpdate: () => applyOffset(state.offset),
+      });
 
-      // 2. Sweep the specular metallic glint across "Alabhya"
-      tl.to(
-        state,
-        {
-          lightX: 900,
-          duration: 0.55,
-          ease: "sine.inOut",
-          onUpdate: () => {
-            if (light) light.setAttribute("x", state.lightX.toFixed(1));
-          },
-        },
-        "-=0.15",
-      );
-      tl.to(
-        glowPath,
-        {
-          opacity: 0.6,
-          duration: 0.28,
-          ease: "sine.inOut",
-          yoyo: true,
-          repeat: 1,
-        },
-        "<",
-      );
+      // 2. Brief steady pause on the full metallic signature before readiness gate
+      tl.to({}, { duration: 0.3 });
 
-      // 3. Synchronized readiness gate:
-      //    - Ready now: fade black bg first, then unwind "Alabhya" over the live Landing hero.
-      //    - Still loading: unwind cleanly and loop (if loading completes early during unwind,
-      //      bg fades immediately so that unwind becomes the final exit with zero wasted loop).
+      // 3. Synchronized readiness gate
       tl.call(() => {
         if (disposed) return;
 
@@ -251,7 +203,7 @@ const PrimaryLoading = () => {
           offset: -totalLength,
           duration: 0.85,
           ease: "power2.inOut",
-          onUpdate: () => applyOffset(state.offset, false),
+          onUpdate: () => applyOffset(state.offset),
         });
       });
     };
@@ -275,7 +227,7 @@ const PrimaryLoading = () => {
           {/* Layer 1: Pure black background — fades away FIRST once the site finishes loading */}
           <div ref={bgRef} className="absolute inset-0 bg-black" />
 
-          {/* Layer 2: Metallic cursive "Alabhya" string — loops until loaded, then completes its unwind */}
+          {/* Layer 2: Crisp brushed-metallic "Alabhya" string (zero bloom/glare) */}
           <div className="relative z-10 w-full flex items-center justify-center px-4">
             <svg
               viewBox="0 0 1000 360"
@@ -284,7 +236,7 @@ const PrimaryLoading = () => {
               aria-label="Alabhya metallic loading animation"
             >
               <defs>
-                {/* Anodized metallic coral-salmon -> rose-pink -> magenta tonal bands */}
+                {/* Anodized satin-metallic coral-salmon -> rose-pink -> magenta tonal bands */}
                 <linearGradient
                   id="alabhyaMetallicBase"
                   x1="65"
@@ -293,16 +245,16 @@ const PrimaryLoading = () => {
                   y2="290"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor="#d95258" />
-                  <stop offset="16%" stopColor="#ff8a8a" />
-                  <stop offset="32%" stopColor="#e85b74" />
-                  <stop offset="48%" stopColor="#ff9ec4" />
-                  <stop offset="65%" stopColor="#ea5ea8" />
-                  <stop offset="82%" stopColor="#ffa2ea" />
-                  <stop offset="100%" stopColor="#d94bc4" />
+                  <stop offset="0%" stopColor="#cf4c53" />
+                  <stop offset="16%" stopColor="#f57c7f" />
+                  <stop offset="32%" stopColor="#df526d" />
+                  <stop offset="48%" stopColor="#f68ab6" />
+                  <stop offset="65%" stopColor="#df539f" />
+                  <stop offset="82%" stopColor="#f28ee0" />
+                  <stop offset="100%" stopColor="#cc43b8" />
                 </linearGradient>
 
-                {/* Crisp bright specular chrome rim highlight in the same coral-pink hue */}
+                {/* Subtle glare-free satin bevel highlight */}
                 <linearGradient
                   id="alabhyaMetallicRim"
                   x1="65"
@@ -311,29 +263,30 @@ const PrimaryLoading = () => {
                   y2="0"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <stop offset="0%" stopColor="#ffd7d7" />
-                  <stop offset="50%" stopColor="#ffe0f0" />
-                  <stop offset="100%" stopColor="#ffd4fa" />
+                  <stop offset="0%" stopColor="#ffb8b8" />
+                  <stop offset="50%" stopColor="#ffc4df" />
+                  <stop offset="100%" stopColor="#f8b8f2" />
                 </linearGradient>
 
-                {/* 3D cylindrical bevel + specular reflection metallic filter */}
+                {/* Crisp glare-free 3D brushed-metal texture filter */}
                 <filter
                   id="alabhyaMetallicTexture"
-                  x="-15%"
-                  y="-25%"
-                  width="130%"
-                  height="150%"
+                  x="-10%"
+                  y="-15%"
+                  width="120%"
+                  height="130%"
                   colorInterpolationFilters="sRGB"
                 >
                   <feGaussianBlur
                     in="SourceAlpha"
-                    stdDeviation="2.1"
+                    stdDeviation="1.9"
                     result="heightMap"
                   />
 
+                  {/* Fine directional brushed-metal micro-grain */}
                   <feTurbulence
                     type="fractalNoise"
-                    baseFrequency="0.04 0.35"
+                    baseFrequency="0.04 0.38"
                     numOctaves="2"
                     seed="7"
                     result="brushNoise"
@@ -341,19 +294,20 @@ const PrimaryLoading = () => {
                   <feColorMatrix
                     in="brushNoise"
                     type="matrix"
-                    values="0 0 0 0 1  0 0 0 0 0.85  0 0 0 0 0.92  0 0 0 0.14 0"
+                    values="0 0 0 0 0.95  0 0 0 0 0.78  0 0 0 0 0.88  0 0 0 0.13 0"
                     result="softBrush"
                   />
 
+                  {/* Controlled satin metallic sheen (soft, zero harsh white glare) */}
                   <feSpecularLighting
                     in="heightMap"
-                    surfaceScale="5"
-                    specularConstant="1.25"
-                    specularExponent="28"
-                    lightingColor="#ffeef7"
+                    surfaceScale="4.2"
+                    specularConstant="0.52"
+                    specularExponent="18"
+                    lightingColor="#f7c8dc"
                     result="specLight"
                   >
-                    <fePointLight ref={lightRef} x="160" y="-40" z="160" />
+                    <feDistantLight azimuth="235" elevation="58" />
                   </feSpecularLighting>
                   <feComposite
                     in="specLight"
@@ -362,21 +316,22 @@ const PrimaryLoading = () => {
                     result="clippedSpec"
                   />
 
+                  {/* Cylindrical 3D metallic depth shading */}
                   <feDiffuseLighting
                     in="heightMap"
-                    surfaceScale="2.6"
+                    surfaceScale="3.2"
                     diffuseConstant="1.05"
                     lightingColor="#ffffff"
                     result="diffLight"
                   >
-                    <feDistantLight azimuth="235" elevation="52" />
+                    <feDistantLight azimuth="235" elevation="50" />
                   </feDiffuseLighting>
                   <feComposite
                     in="SourceGraphic"
                     in2="diffLight"
                     operator="arithmetic"
-                    k1="0.88"
-                    k2="0.28"
+                    k1="0.86"
+                    k2="0.26"
                     k3="0"
                     k4="0"
                     result="shadedBase"
@@ -401,43 +356,15 @@ const PrimaryLoading = () => {
                     operator="arithmetic"
                     k1="0"
                     k2="1"
-                    k3="0.85"
+                    k3="0.55"
                     k4="0"
                     result="metallicFinal"
                   />
                   <feComposite in="metallicFinal" in2="SourceAlpha" operator="in" />
                 </filter>
-
-                {/* Soft outer neon-rose ambient bloom */}
-                <filter
-                  id="alabhyaStringGlow"
-                  x="-20%"
-                  y="-40%"
-                  width="140%"
-                  height="180%"
-                >
-                  <feGaussianBlur stdDeviation="8" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
               </defs>
 
-              {/* Soft ambient coral-pink bloom behind the metallic wire */}
-              <path
-                ref={glowPathRef}
-                d={ALABHYA_PATH}
-                fill="none"
-                stroke="url(#alabhyaMetallicBase)"
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                filter="url(#alabhyaStringGlow)"
-                opacity="0.34"
-              />
-
-              {/* Main 3D brushed-metallic coral-to-pink cursive wire */}
+              {/* Main 3D brushed-metallic coral-to-pink cursive wire (no outer bloom) */}
               <path
                 ref={pathRef}
                 d={ALABHYA_PATH}
@@ -449,28 +376,17 @@ const PrimaryLoading = () => {
                 filter="url(#alabhyaMetallicTexture)"
               />
 
-              {/* Thin upper-ridge chrome glint highlight */}
+              {/* Subtle satin metallic upper bevel ridge */}
               <path
                 ref={highlightPathRef}
                 d={ALABHYA_PATH}
                 fill="none"
                 stroke="url(#alabhyaMetallicRim)"
-                strokeWidth="1.8"
+                strokeWidth="1.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                transform="translate(-0.6, -1.5)"
-                opacity="0.62"
-              />
-
-              {/* Luminous metallic spark tracking the leading tip */}
-              <circle
-                ref={sparkRef}
-                cx="65"
-                cy="210"
-                r="5"
-                fill="#ffe4f2"
-                filter="url(#alabhyaStringGlow)"
-                opacity="0"
+                transform="translate(-0.5, -1.4)"
+                opacity="0.32"
               />
             </svg>
           </div>
