@@ -1,35 +1,32 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
+import { ChevronDown } from "lucide-react";
 import Button from "../components/Button";
 import Windows from "./Windows";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const IDLE_FRAME_COUNT = 24; // devhero.mp4 0.0s - 1.0s at 24fps
+const DESKTOP_IDLE_FRAMES = 24; // devhero.mp4 0.0s - 1.0s at 24fps
+const DESKTOP_SCROLL_FRAMES = 120; // devhero.mp4 1.0s - 6.0s
+
+const MOBILE_IDLE_FRAMES = 14; // mobile_webp50 frames 1..14 gentle desk bob
+const MOBILE_TOTAL_FRAMES = 192;
+const MOBILE_SCROLL_FRAMES = MOBILE_TOTAL_FRAMES - MOBILE_IDLE_FRAMES; // frames 15..192
+
 const IDLE_FPS = 24;
 const IDLE_FRAME_MS = 1000 / IDLE_FPS;
-const PING_PONG_CYCLE = (IDLE_FRAME_COUNT - 1) * 2; // 0..23..1 (no duplicate endpoints)
 
-const DESKTOP_SCROLL_FRAMES = 120; // devhero.mp4 1.0s - 6.0s
-const MOBILE_SCROLL_FRAMES = 192; // mobile_webp50
-
-const WINDOW_BEHIND = 14;
-const WINDOW_AHEAD = 26;
-const INITIAL_READY_SCROLL_FRAMES = 24;
-const EVICT_MARGIN = 4;
-const FETCH_CONCURRENCY = 6;
-
-// Second-order damped spring for subtle elastic scroll momentum (zeta ≈ 0.67):
-// noticeable smooth glide + soft elastic settle when scrolling stops, without feeling floaty.
+// Second-order damped spring for subtle elastic scroll momentum (zeta ≈ 0.67)
 const SPRING_STIFFNESS = 30;
 const SPRING_DAMPING = 7.4;
-const FINISH_DAMPING = 2 * Math.sqrt(SPRING_STIFFNESS); // critically damped landing at final frame
+const FINISH_DAMPING = 2 * Math.sqrt(SPRING_STIFFNESS);
 const MAX_PHYSICS_STEP = 1 / 120;
 
-const getPingPongIndex = (step) => {
-  const mod = ((step % PING_PONG_CYCLE) + PING_PONG_CYCLE) % PING_PONG_CYCLE;
-  return mod < IDLE_FRAME_COUNT ? mod : PING_PONG_CYCLE - mod;
+const getPingPongIndex = (step, count) => {
+  const cycle = (count - 1) * 2;
+  const mod = ((step % cycle) + cycle) % cycle;
+  return mod < count ? mod : cycle - mod;
 };
 
 const decodeBlob = async (blob) => {
@@ -64,6 +61,7 @@ const Landing = ({ onReady }) => {
 
   const [button, setButton] = useState(false);
   const [boot, setBoot] = useState(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(
     typeof window !== "undefined" ? window.innerWidth < 1024 : false,
   );
@@ -95,29 +93,41 @@ const Landing = ({ onReady }) => {
     const controller = new AbortController();
     const { signal } = controller;
 
-    const hasIdleLoop = !isMobileOrTablet;
+    // Mobile-aware memory & network budgets (prevents Safari/mobile GPU OOM while staying 60fps)
+    const idleCount = isMobileOrTablet ? MOBILE_IDLE_FRAMES : DESKTOP_IDLE_FRAMES;
+    const pingPongCycle = (idleCount - 1) * 2;
     const scrollTotal = isMobileOrTablet
       ? MOBILE_SCROLL_FRAMES
       : DESKTOP_SCROLL_FRAMES;
+    const windowBehind = isMobileOrTablet ? 8 : 14;
+    const windowAhead = isMobileOrTablet ? 14 : 26;
+    const initialReadyScroll = isMobileOrTablet ? 16 : 24;
+    const evictMargin = 4;
+    const fetchConcurrency = isMobileOrTablet ? 4 : 6;
+    const scrollEndDist = isMobileOrTablet ? "+=2600" : "+=4000";
 
     const getIdleSrc = (idx) =>
-      `/frames/hero/idle/frame_${(idx + 1).toString().padStart(4, "0")}.webp`;
+      isMobileOrTablet
+        ? `/frames/mobile_webp50/frame_${(idx + 1).toString().padStart(4, "0")}.webp`
+        : `/frames/hero/idle/frame_${(idx + 1).toString().padStart(4, "0")}.webp`;
 
     const getScrollSrc = (idx) =>
       isMobileOrTablet
-        ? `/frames/mobile_webp50/frame_${(idx + 1).toString().padStart(4, "0")}.webp`
+        ? `/frames/mobile_webp50/frame_${(MOBILE_IDLE_FRAMES + idx + 1)
+            .toString()
+            .padStart(4, "0")}.webp`
         : `/frames/hero/scroll/frame_${(idx + 1).toString().padStart(4, "0")}.webp`;
 
     let disposed = false;
     let completed = false;
-    let mode = hasIdleLoop ? "idle" : "scroll";
+    let mode = "idle";
 
     let canvasWidth = 0;
     let canvasHeight = 0;
     let lastDrawnBitmap = null;
 
-    // Idle loop state (desktop 0s-1s ping-pong)
-    const idleBitmaps = new Array(IDLE_FRAME_COUNT).fill(null);
+    // Idle loop state (ping-pong before user scrolls)
+    const idleBitmaps = new Array(idleCount).fill(null);
     let idleRafId = null;
     let idleLastTime = 0;
     let idleAccumulator = 0;
@@ -211,7 +221,7 @@ const Landing = ({ onReady }) => {
 
     const findNearestScrollBitmap = (targetIdx) => {
       if (scrollBitmaps.has(targetIdx)) return scrollBitmaps.get(targetIdx);
-      for (let d = 1; d <= 20; d++) {
+      for (let d = 1; d <= 16; d++) {
         if (scrollBitmaps.has(targetIdx - d)) return scrollBitmaps.get(targetIdx - d);
         if (scrollBitmaps.has(targetIdx + d)) return scrollBitmaps.get(targetIdx + d);
       }
@@ -219,8 +229,8 @@ const Landing = ({ onReady }) => {
     };
 
     const updateScrollWindow = (centerIdx) => {
-      const minKeep = Math.max(0, centerIdx - WINDOW_BEHIND - EVICT_MARGIN);
-      const maxKeep = Math.min(scrollTotal - 1, centerIdx + WINDOW_AHEAD + EVICT_MARGIN);
+      const minKeep = Math.max(0, centerIdx - windowBehind - evictMargin);
+      const maxKeep = Math.min(scrollTotal - 1, centerIdx + windowAhead + evictMargin);
 
       for (const [idx, bmp] of scrollBitmaps.entries()) {
         if (idx < minKeep || idx > maxKeep) {
@@ -229,10 +239,9 @@ const Landing = ({ onReady }) => {
         }
       }
 
-      const maxDecode = Math.min(scrollTotal - 1, centerIdx + WINDOW_AHEAD);
-      const minDecode = Math.max(0, centerIdx - WINDOW_BEHIND);
+      const maxDecode = Math.min(scrollTotal - 1, centerIdx + windowAhead);
+      const minDecode = Math.max(0, centerIdx - windowBehind);
 
-      // Prioritize current frame, then forward frames, then backward frames
       ensureScrollBitmap(centerIdx);
       for (let i = centerIdx + 1; i <= maxDecode; i++) {
         if (scrollBlobs[i] && !scrollBitmaps.has(i)) {
@@ -290,11 +299,11 @@ const Landing = ({ onReady }) => {
         if (idleAccumulator >= IDLE_FRAME_MS) {
           const steps = Math.floor(idleAccumulator / IDLE_FRAME_MS);
           idleAccumulator -= steps * IDLE_FRAME_MS;
-          idleStep = (idleStep + steps) % PING_PONG_CYCLE;
+          idleStep = (idleStep + steps) % pingPongCycle;
         }
       }
 
-      const frameIdx = getPingPongIndex(idleStep);
+      const frameIdx = getPingPongIndex(idleStep, idleCount);
       const bmp = idleBitmaps[frameIdx] || idleBitmaps[0];
       if (bmp) drawBitmap(bmp);
 
@@ -302,7 +311,7 @@ const Landing = ({ onReady }) => {
     };
 
     const startIdleLoop = (startStep = 0) => {
-      if (!hasIdleLoop || completed || disposed) return;
+      if (completed || disposed) return;
       mode = "idle";
       idleStep = startStep;
       idleLastTime = 0;
@@ -312,7 +321,9 @@ const Landing = ({ onReady }) => {
     };
 
     const setCanvasSize = () => {
-      const dpr = window.devicePixelRatio || 1;
+      // Cap mobile DPR at 2 to prevent 9x pixel fillrate on 3x phones
+      const rawDpr = window.devicePixelRatio || 1;
+      const dpr = isMobileOrTablet ? Math.min(rawDpr, 2) : rawDpr;
       const rect = canvas.getBoundingClientRect();
 
       canvasWidth = rect.width;
@@ -326,14 +337,14 @@ const Landing = ({ onReady }) => {
       ctx.imageSmoothingQuality = "high";
 
       if (mode === "idle") {
-        const bmp = idleBitmaps[getPingPongIndex(idleStep)] || idleBitmaps[0];
+        const bmp =
+          idleBitmaps[getPingPongIndex(idleStep, idleCount)] || idleBitmaps[0];
         if (bmp) drawBitmap(bmp, true);
       } else {
         renderScrollFrame(currentScrollIdx, true);
       }
     };
 
-    // Background prefetch pipeline for remaining scroll frames (bounded concurrency)
     const prefetchScrollFrames = async (startFrom = 0) => {
       let nextIdx = startFrom;
       const worker = async () => {
@@ -342,10 +353,9 @@ const Landing = ({ onReady }) => {
           const blob = await fetchScrollBlob(idx);
           if (disposed || !blob) continue;
 
-          // Keep the active sliding window pre-decoded off the main thread
           if (
-            idx >= currentScrollIdx - WINDOW_BEHIND &&
-            idx <= currentScrollIdx + WINDOW_AHEAD
+            idx >= currentScrollIdx - windowBehind &&
+            idx <= currentScrollIdx + windowAhead
           ) {
             const bmp = await ensureScrollBitmap(idx);
             if (bmp && !disposed && mode === "scroll" && idx === currentScrollIdx) {
@@ -355,7 +365,7 @@ const Landing = ({ onReady }) => {
         }
       };
 
-      const workers = Array.from({ length: FETCH_CONCURRENCY }, () => worker());
+      const workers = Array.from({ length: fetchConcurrency }, () => worker());
       await Promise.all(workers);
     };
 
@@ -364,75 +374,53 @@ const Landing = ({ onReady }) => {
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       );
 
-    // Priority boot loader: paint frame 0 immediately, decode idle loop + initial scroll buffer,
-    // then signal onReady so PrimaryLoading syncs its reveal with real canvas readiness.
     const bootstrapFrames = async () => {
-      const initialScrollCount = Math.min(INITIAL_READY_SCROLL_FRAMES, scrollTotal);
+      const initialScrollCount = Math.min(initialReadyScroll, scrollTotal);
       try {
-        if (hasIdleLoop) {
-          const loadIdleFrame = async (idx) => {
-            try {
-              const res = await fetch(getIdleSrc(idx), { signal });
-              if (!res.ok || disposed) return;
-              const blob = await res.blob();
-              if (disposed) return;
-              const bmp = await decodeBlob(blob);
-              if (disposed) {
-                closeFrame(bmp);
-                return;
-              }
-              idleBitmaps[idx] = bmp;
-              if (idx === 0 && mode === "idle") {
-                drawBitmap(bmp, true);
-              }
-            } catch {
-              // Aborted on unmount
+        const loadIdleFrame = async (idx) => {
+          try {
+            const res = await fetch(getIdleSrc(idx), { signal });
+            if (!res.ok || disposed) return;
+            const blob = await res.blob();
+            if (disposed) return;
+            const bmp = await decodeBlob(blob);
+            if (disposed) {
+              closeFrame(bmp);
+              return;
             }
-          };
-
-          // Load frame 0 first for instant first paint, then remaining idle frames in parallel
-          await loadIdleFrame(0);
-          if (disposed) return;
-
-          startIdleLoop(0);
-
-          let idleNext = 1;
-          const idleWorkers = Array.from({ length: FETCH_CONCURRENCY }, async () => {
-            while (!disposed && idleNext < IDLE_FRAME_COUNT) {
-              await loadIdleFrame(idleNext++);
+            idleBitmaps[idx] = bmp;
+            if (idx === 0 && mode === "idle") {
+              drawBitmap(bmp, true);
             }
-          });
-          await Promise.all(idleWorkers);
-          if (disposed) return;
-
-          // Pre-decode the first 24 scroll frames so the very first scroll is 100% instant
-          let scrollNext = 0;
-          const scrollWarmWorkers = Array.from(
-            { length: FETCH_CONCURRENCY },
-            async () => {
-              while (!disposed && scrollNext < initialScrollCount) {
-                await ensureScrollBitmap(scrollNext++);
-              }
-            },
-          );
-          await Promise.all(scrollWarmWorkers);
-        } else {
-          // Mobile: load and paint scroll frame 0 immediately, then warm initial scroll buffer
-          const firstBmp = await ensureScrollBitmap(0);
-          if (firstBmp && !disposed) {
-            drawBitmap(firstBmp, true);
+          } catch {
+            // Aborted on unmount
           }
-          let scrollNext = 1;
-          const scrollWarmWorkers = Array.from(
-            { length: FETCH_CONCURRENCY },
-            async () => {
-              while (!disposed && scrollNext < initialScrollCount) {
-                await ensureScrollBitmap(scrollNext++);
-              }
-            },
-          );
-          await Promise.all(scrollWarmWorkers);
-        }
+        };
+
+        await loadIdleFrame(0);
+        if (disposed) return;
+
+        startIdleLoop(0);
+
+        let idleNext = 1;
+        const idleWorkers = Array.from({ length: fetchConcurrency }, async () => {
+          while (!disposed && idleNext < idleCount) {
+            await loadIdleFrame(idleNext++);
+          }
+        });
+        await Promise.all(idleWorkers);
+        if (disposed) return;
+
+        let scrollNext = 0;
+        const scrollWarmWorkers = Array.from(
+          { length: fetchConcurrency },
+          async () => {
+            while (!disposed && scrollNext < initialScrollCount) {
+              await ensureScrollBitmap(scrollNext++);
+            }
+          },
+        );
+        await Promise.all(scrollWarmWorkers);
 
         if (!disposed) {
           await waitTwoFrames();
@@ -461,18 +449,17 @@ const Landing = ({ onReady }) => {
         return;
       }
 
-      // Clamp delta to avoid huge jumps after tab switches, and sub-step for refresh-rate independence
       let remaining = Math.min(deltaTime / 1000, 0.05);
       const damping = completed ? FINISH_DAMPING : SPRING_DAMPING;
       const maxFrame = scrollTotal - 1;
 
       while (remaining > 0) {
         const dt = Math.min(remaining, MAX_PHYSICS_STEP);
-        const acc = SPRING_STIFFNESS * (targetFrame - springPos) - damping * springVel;
+        const acc =
+          SPRING_STIFFNESS * (targetFrame - springPos) - damping * springVel;
         springVel += acc * dt;
         springPos += springVel * dt;
 
-        // Soft boundary clamping so spring never exceeds valid frame bounds
         if (springPos < 0) {
           springPos = 0;
           if (springVel < 0) springVel = 0;
@@ -485,9 +472,7 @@ const Landing = ({ onReady }) => {
 
       renderScrollFrame(Math.round(springPos));
 
-      // Hand back to idle loop once momentum glides cleanly to frame 0 at top of page
       if (
-        hasIdleLoop &&
         !completed &&
         scrollProgress === 0 &&
         springPos <= 0.15 &&
@@ -496,11 +481,10 @@ const Landing = ({ onReady }) => {
         springPos = 0;
         springVel = 0;
         stopSpring();
-        startIdleLoop(IDLE_FRAME_COUNT - 1);
+        startIdleLoop(idleCount - 1);
         return;
       }
 
-      // Reveal boot button once final momentum eases onto the last frame
       if (
         completed &&
         !finishTriggered &&
@@ -516,7 +500,6 @@ const Landing = ({ onReady }) => {
         return;
       }
 
-      // Rest at 0% CPU once settled onto targetFrame
       if (
         !completed &&
         Math.abs(targetFrame - springPos) < 0.04 &&
@@ -542,7 +525,7 @@ const Landing = ({ onReady }) => {
     const scrollTriggerInstance = ScrollTrigger.create({
       trigger: canvas,
       start: "top top",
-      end: "+=4000",
+      end: scrollEndDist,
       pin: true,
 
       onUpdate: (self) => {
@@ -551,7 +534,11 @@ const Landing = ({ onReady }) => {
         scrollProgress = self.progress;
         targetFrame = scrollProgress * (scrollTotal - 1);
 
-        if (hasIdleLoop && scrollProgress > 0 && mode === "idle") {
+        if (scrollProgress > 0.01) {
+          setHasScrolled(true);
+        }
+
+        if (scrollProgress > 0 && mode === "idle") {
           mode = "scroll";
           stopIdleLoop();
           renderScrollFrame(Math.round(springPos), true);
@@ -600,8 +587,29 @@ const Landing = ({ onReady }) => {
   }, [isMobileOrTablet]);
 
   return (
-    <div className="h-[400vh] relative">
-      <canvas ref={canvasRef} className="sticky top-0 w-full h-screen" />
+    <div
+      className={`relative touch-pan-y ${
+        isMobileOrTablet ? "h-[300dvh]" : "h-[400vh]"
+      }`}
+    >
+      <canvas
+        ref={canvasRef}
+        className="sticky top-0 w-full h-[100dvh] block"
+      />
+
+      {/* Subtle Scroll / Swipe prompt while in idle loop before first scroll */}
+      <div
+        className={`fixed bottom-7 left-1/2 -translate-x-1/2 z-[40] pointer-events-none transition-all duration-500 ${
+          !hasScrolled && !boot
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 translate-y-3"
+        }`}
+      >
+        <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#15151f]/80 backdrop-blur-xl border border-[#ff4d5a]/35 text-[#ffd6de] font-mono text-[11px] tracking-wider shadow-lg">
+          <span>{isMobileOrTablet ? "Swipe up to explore" : "Scroll to explore"}</span>
+          <ChevronDown className="w-3.5 h-3.5 text-[#ff5e6c] animate-bounce" />
+        </div>
+      </div>
 
       <Button
         onClick={() => setBoot(true)}

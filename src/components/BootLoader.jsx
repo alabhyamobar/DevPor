@@ -108,26 +108,26 @@ const BootLoader = ({ onComplete }) => {
       </div>
 
       {/* Anime OS HUD Corner Brackets */}
-      <div className="pointer-events-none absolute top-4 left-4 flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] text-[#ff858f]/75">
-        <span className="w-2.5 h-2.5 border-t-2 border-l-2 border-[#ff4d5a]" />
-        <span>SYS.11 // MOE-BOOT</span>
+      <div className="pointer-events-none absolute top-3 left-3 sm:top-4 sm:left-4 flex items-center gap-1.5 font-mono text-[9px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.22em] text-[#ff858f]/75">
+        <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-l-2 border-[#ff4d5a]" />
+        <span>SYS.11 // MOE</span>
       </div>
-      <div className="pointer-events-none absolute top-4 right-4 flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-slate-400/80">
-        <span>BUILD 26100.桜</span>
-        <span className="w-2.5 h-2.5 border-t-2 border-r-2 border-[#ff4d5a]" />
+      <div className="pointer-events-none absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-1.5 font-mono text-[9px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-slate-400/80">
+        <span>26100.桜</span>
+        <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 border-t-2 border-r-2 border-[#ff4d5a]" />
       </div>
-      <div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-slate-500">
-        <span className="w-2.5 h-2.5 border-b-2 border-l-2 border-[#ff4d5a]/70" />
-        <span>モエ・ウィンドウズ</span>
+      <div className="pointer-events-none absolute bottom-3 left-3 sm:bottom-4 sm:left-4 flex items-center gap-1.5 font-mono text-[9px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.2em] text-slate-500">
+        <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-l-2 border-[#ff4d5a]/70" />
+        <span>モエ OS</span>
       </div>
-      <div className="pointer-events-none absolute bottom-4 right-4 flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-slate-500">
-        <span>DEVPOR KERNEL</span>
-        <span className="w-2.5 h-2.5 border-b-2 border-r-2 border-[#ff4d5a]/70" />
+      <div className="pointer-events-none absolute bottom-3 right-3 sm:bottom-4 sm:right-4 flex items-center gap-1.5 font-mono text-[9px] sm:text-[10px] tracking-[0.16em] sm:tracking-[0.2em] text-slate-500">
+        <span>DEVPOR</span>
+        <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 border-b-2 border-r-2 border-[#ff4d5a]/70" />
       </div>
 
       {/* Center Anime Windows 11 Emblem Assembly + Rotating HUD Rings */}
-      <div className="relative z-10 flex flex-col items-center">
-        <div className="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center mb-6">
+      <div className="relative z-10 flex flex-col items-center w-full max-w-xs sm:max-w-sm px-2">
+        <div className="relative w-28 h-28 sm:w-44 sm:h-44 flex items-center justify-center mb-4 sm:mb-6">
           {/* Outer dashed anime HUD ring */}
           <svg
             aria-hidden="true"
@@ -217,7 +217,7 @@ const BootLoader = ({ onComplete }) => {
         </div>
 
         {/* Anime Phase Label & Sleek Energy Progress Bar */}
-        <div className="w-64 sm:w-80">
+        <div className="w-full max-w-[240px] sm:max-w-80">
           <div className="flex items-center justify-between font-mono text-[11px] mb-1.5">
             <span className="text-[#ff858f] font-semibold truncate">
               {currentStage.jp}

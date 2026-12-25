@@ -108,39 +108,39 @@ const ArchWindow = ({ onEnterDesktop, isZooming = false }) => {
             </div>
 
             {/* Window Body */}
-            <div className="p-6 sm:p-7 relative">
+            <div className="p-4 sm:p-7 relative">
               <div className="pointer-events-none absolute -top-10 -left-10 w-44 h-44 rounded-full bg-[#ff4757]/15 blur-2xl" />
 
               {/* 4-pane Crimson & White Windows 11 Logo Header */}
-              <div className="relative flex items-center justify-center gap-4 pb-5 mb-5 border-b border-white/10">
-                <div className="grid grid-cols-2 gap-1.5 w-12 h-12 shrink-0 drop-shadow-[0_4px_14px_rgba(255,77,90,0.4)]">
+              <div className="relative flex items-center justify-center gap-3 sm:gap-4 pb-4 sm:pb-5 mb-4 sm:mb-5 border-b border-white/10">
+                <div className="grid grid-cols-2 gap-1 sm:gap-1.5 w-10 h-10 sm:w-12 sm:h-12 shrink-0 drop-shadow-[0_4px_14px_rgba(255,77,90,0.4)]">
                   <span className="rounded-[2px] bg-[#ff4d5a]" />
                   <span className="rounded-[2px] bg-white" />
                   <span className="rounded-[2px] bg-[#ff4d5a]" />
                   <span className="rounded-[2px] bg-white" />
                 </div>
-                <div className="text-left">
-                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+                <div className="text-left min-w-0">
+                  <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
                     Windows <span className="text-[#ff4d5a]">11</span>
                   </h1>
-                  <div className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#ff8a95] bg-[#ff4d5a]/15 border border-[#ff4d5a]/30 px-2 py-0.5 rounded-full mt-1">
-                    <Sparkles className="w-3 h-3" />
-                    <span>MOE ANIME EDITION // 桜</span>
+                  <div className="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-mono text-[#ff8a95] bg-[#ff4d5a]/15 border border-[#ff4d5a]/30 px-2 py-0.5 rounded-full mt-1">
+                    <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
+                    <span className="truncate">MOE ANIME // 桜</span>
                   </div>
                 </div>
               </div>
 
               {/* Live Clock & System Info */}
-              <div className="relative flex items-center justify-between bg-[#14141c]/80 border border-white/8 rounded-xl px-4 py-3 mb-5">
+              <div className="relative flex items-center justify-between gap-2 bg-[#14141c]/80 border border-white/8 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 mb-4 sm:mb-5">
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                  <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400">
                     {time.toLocaleDateString("en-GB", {
                       weekday: "short",
                       day: "numeric",
                       month: "short",
                     })}
                   </div>
-                  <div className="text-xl sm:text-2xl font-mono font-bold text-white tracking-wider">
+                  <div className="text-lg sm:text-2xl font-mono font-bold text-white tracking-wider">
                     {time.toLocaleTimeString("en-GB", {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -148,21 +148,21 @@ const ArchWindow = ({ onEnterDesktop, isZooming = false }) => {
                     })}
                   </div>
                 </div>
-                <div className="text-right text-[11px] font-mono text-slate-400 leading-snug">
+                <div className="text-right text-[10px] sm:text-[11px] font-mono text-slate-400 leading-snug">
                   <div className="text-slate-200 font-semibold">alabhya@devpor</div>
                   <div className="text-[#38bdf8]">MERN + GenAI</div>
                 </div>
               </div>
 
               {/* Action Row matching Moe screenshot coral-red OK button */}
-              <div className="relative flex items-center justify-between gap-3">
-                <span className="text-[11px] font-mono text-slate-400 truncate">
-                  Session ready · Click to boot
+              <div className="relative flex flex-wrap items-center justify-between gap-2.5">
+                <span className="text-[10px] sm:text-[11px] font-mono text-slate-400 truncate">
+                  Ready · Tap to enter
                 </span>
                 <button
                   type="button"
                   onClick={handleEnterDesktop}
-                  className="inline-flex! items-center gap-2 px-5 py-2.5 rounded-lg bg-[#ff4d5a] hover:bg-[#ff626e] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-[0_6px_20px_rgba(255,77,90,0.45)] transition-all duration-200 cursor-pointer shrink-0"
+                  className="inline-flex! items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg bg-[#ff4d5a] hover:bg-[#ff626e] active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-[0_6px_20px_rgba(255,77,90,0.45)] transition-all duration-200 cursor-pointer shrink-0"
                 >
                   <span>Enter Desktop</span>
                   <ArrowRight className="w-4 h-4" />

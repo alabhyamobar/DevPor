@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Minus, Square, Copy, X } from "lucide-react";
+import { Minus, Square, Copy, X, ChevronLeft } from "lucide-react";
 
 const TOP_BAR_H = 36;
 const MIN_WIDTH = 360;
@@ -56,6 +56,7 @@ const DesktopWindow = ({
   isMinimized,
   isMaximized,
   isActive = true,
+  isMobile = false,
   zIndex,
   onClose,
   onMinimize,
@@ -321,6 +322,51 @@ const DesktopWindow = ({
   };
 
   if (!isOpen || isMinimized) return null;
+
+  // Native Full-Screen Moe Mobile App Sheet (< 768px) — zero cramped floating boxes or overlapping docks
+  if (isMobile) {
+    return (
+      <div
+        style={{ zIndex: zIndex + 40 }}
+        className="fixed inset-x-0 bottom-0 top-9 flex flex-col bg-[#15151e]/98 backdrop-blur-2xl border-t border-[#ff4d5a]/35 rounded-t-2xl shadow-2xl overflow-hidden anime-fade-in"
+      >
+        <div className="h-12 px-3 bg-[#1e1e2b]/98 border-b border-white/10 flex items-center justify-between gap-2 shrink-0 select-none">
+          <button
+            type="button"
+            onClick={() => onMinimize(id)}
+            className="flex! items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/6 active:scale-95 text-[#ff8a95] text-xs font-mono font-semibold cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>Home</span>
+          </button>
+
+          <div className="flex items-center gap-2 min-w-0">
+            {Icon && (
+              <span className="w-6 h-6 rounded-lg bg-[#ff4d5a]/18 border border-[#ff4d5a]/35 flex items-center justify-center text-[#ff5e6c] shrink-0">
+                <Icon className="w-3.5 h-3.5" />
+              </span>
+            )}
+            <span className="font-semibold text-xs text-slate-100 truncate">
+              {title}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onClose(id)}
+            aria-label="Close app"
+            className="w-8 h-8 rounded-full bg-[#ff4757]/20 active:bg-[#ff4757] text-[#ff6b78] active:text-white flex! items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#14141d] text-slate-100">
+          {children}
+        </div>
+      </div>
+    );
+  }
 
   const isInteracting = interaction !== null;
   const isFullEdge = isMaximized || snapMode !== null;

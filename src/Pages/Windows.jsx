@@ -18,7 +18,7 @@ const computeScreenRect = () => {
   }
 
   const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vh = window.visualViewport?.height || window.innerHeight;
   const isMobile = vw < 1024;
   const scale = Math.max(vw / FRAME_W, vh / FRAME_H);
   const offsetX = (vw - FRAME_W * scale) / 2;
@@ -51,7 +51,11 @@ const Windows = ({ show }) => {
       if (!isZooming) setRect(computeScreenRect());
     };
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.visualViewport?.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.visualViewport?.removeEventListener("resize", handleResize);
+    };
   }, [isZooming]);
 
   const handleZoomToDesktop = () => {

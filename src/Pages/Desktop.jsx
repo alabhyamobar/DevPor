@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   User,
   Folder,
@@ -8,6 +8,7 @@ import {
   Instagram,
   Image as ImageIcon,
   Gamepad2,
+  Sparkles,
 } from "lucide-react";
 import TopBar from "../components/TopBar";
 import BottomNav from "../components/BottomNav";
@@ -102,6 +103,22 @@ const Desktop = () => {
   const [maxZIndex, setMaxZIndex] = useState(10);
   const [activeWindowId, setActiveWindowId] = useState(null);
   const [wallpaperIdx, setWallpaperIdx] = useState(0);
+  const [mobileTime, setMobileTime] = useState(new Date());
+  const [isMobileLayout, setIsMobileLayout] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 768 : false,
+  );
+
+  useEffect(() => {
+    const handleResize = () => setIsMobileLayout(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileLayout) return undefined;
+    const t = setInterval(() => setMobileTime(new Date()), 1000);
+    return () => clearInterval(t);
+  }, [isMobileLayout]);
 
   const [windows, setWindows] = useState([
     {
@@ -166,6 +183,10 @@ const Desktop = () => {
             zIndex: nextZ,
           };
         }
+        // On mobile phones, keep one full-screen app focused cleanly at a time
+        if (isMobileLayout && win.isOpen) {
+          return { ...win, isMinimized: true };
+        }
         return win;
       }),
     );
@@ -212,12 +233,24 @@ const Desktop = () => {
   const activeWinObj = windows.find(
     (w) => w.id === activeWindowId && w.isOpen && !w.isMinimized,
   );
+  const hasVisibleMobileApp =
+    isMobileLayout && windows.some((w) => w.isOpen && !w.isMinimized);
   const currentWallpaper = wallpapers[wallpaperIdx];
+
+  const handleIconTap = (item) => {
+    if (item.action === "window") {
+      handleOpenWindow(item.id);
+    } else if (item.action === "wallpaper") {
+      cycleWallpaper();
+    } else if (item.url) {
+      window.open(item.url, "_blank");
+    }
+  };
 
   return (
     <div
       onClick={() => initSoothingAudio()}
-      className="h-screen w-screen overflow-hidden select-none bg-[#16161f] relative"
+      className="h-[100dvh] w-screen overflow-hidden select-none bg-[#16161f] relative"
     >
       {/* Wallpaper Layer: Default Moe Crimson-Obsidian Anime Theme or Image Wallpaper */}
       {currentWallpaper.type === "moe" ? (
@@ -238,13 +271,11 @@ const Desktop = () => {
                 <stop offset="100%" stopColor="#c41939" />
               </linearGradient>
             </defs>
-            {/* Top-right sweeping Moe crimson liquid wave */}
             <path
               d="M640,-80 C760,210 1050,180 1240,340 C1380,455 1450,330 1520,160 L1520,-80 Z"
               fill="url(#deskMoeA)"
               opacity="0.95"
             />
-            {/* Bottom-left sweeping Moe crimson liquid wave */}
             <path
               d="M-80,410 C140,320 270,580 440,670 C610,760 700,520 880,630 C1020,715 990,940 990,960 L-80,960 Z"
               fill="url(#deskMoeB)"
@@ -252,7 +283,6 @@ const Desktop = () => {
             />
           </svg>
 
-          {/* Subtle Anime Halftone Texture & Vertical Katakana Stamp */}
           <div className="absolute inset-0 moe-halftone opacity-25" />
           <div className="hidden md:flex absolute right-8 bottom-24 flex-col items-end gap-1 text-white/15 font-mono pointer-events-none">
             <span className="text-4xl font-bold tracking-[0.2em]">モエ</span>
@@ -261,7 +291,6 @@ const Desktop = () => {
             </span>
           </div>
 
-          {/* Gentle Floating Anime Sakura Petals */}
           {sakuraPetals.map((p, idx) => (
             <span
               key={idx}
@@ -292,36 +321,99 @@ const Desktop = () => {
           openWindows={windows}
         />
 
-        {/* Desktop Icons — Windows Medium Icon View (auto-wraps columns safely above dock) */}
-        <div className="flex-1 min-h-0 px-4 pt-4 pb-24 flex flex-col flex-wrap content-start items-start gap-2.5 overflow-hidden">
-          {desktopIcons.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.id}
-                onClick={() => {
-                  if (item.action === "window") {
-                    handleOpenWindow(item.id);
-                  } else if (item.action === "wallpaper") {
-                    cycleWallpaper();
-                  } else if (item.url) {
-                    window.open(item.url, "_blank");
-                  }
-                }}
-                className="group w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl hover:bg-[#1a1a24]/65 hover:backdrop-blur-md border border-transparent hover:border-[#ff4d5a]/30 transition-all duration-200 cursor-pointer text-center"
-              >
-                <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-md group-hover:scale-108 group-hover:-translate-y-0.5 transition-all duration-200 ${item.tile}`}
-                >
-                  <Icon className="w-5 h-5" />
+        {isMobileLayout ? (
+          /* Native Aesthetic Moe Mobile OS Home Screen */
+          <div className="flex-1 min-h-0 flex flex-col justify-between px-4 pt-5 pb-24 overflow-y-auto">
+            {/* Moe Mobile Clock & Identity Hero Glass Widget */}
+            <div className="w-full max-w-sm mx-auto bg-[#181822]/78 backdrop-blur-2xl border border-white/12 rounded-3xl p-5 shadow-[0_18px_48px_rgba(0,0,0,0.55)] relative overflow-hidden">
+              <div className="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-[#ff4757]/20 blur-2xl" />
+              <div className="relative flex items-start justify-between gap-3">
+                <div>
+                  <div className="text-4xl font-mono font-extrabold tracking-tight text-white leading-none">
+                    {mobileTime.toLocaleTimeString("en-GB", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </div>
+                  <div className="text-xs font-mono text-[#ff9aa4] mt-1.5">
+                    {mobileTime.toLocaleDateString("en-GB", {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </div>
                 </div>
-                <span className="text-slate-100 text-[11px] leading-tight font-medium group-hover:text-[#ff858f] drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.9)] truncate w-full">
-                  {item.name}
-                </span>
+
+                <button
+                  type="button"
+                  onClick={cycleWallpaper}
+                  className="px-3 py-1.5 rounded-full bg-[#ff4d5a]/20 border border-[#ff4d5a]/40 text-[#ffd1dc] text-[10px] font-mono font-semibold flex! items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3 text-[#ff5e6c]" />
+                  <span>Theme</span>
+                </button>
               </div>
-            );
-          })}
-        </div>
+
+              <div className="relative mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono">
+                <span className="text-slate-200 font-semibold">
+                  Alabhya Mobar
+                </span>
+                <span className="text-[#38bdf8]">DevPor 11 // モエ</span>
+              </div>
+            </div>
+
+            {/* Symmetrical 4-Column Mobile App Grid (Every icon visible & thumb-friendly) */}
+            <div className="w-full max-w-sm mx-auto mt-6 bg-[#161620]/65 backdrop-blur-xl border border-white/10 rounded-3xl p-4 shadow-xl">
+              <div className="grid grid-cols-4 gap-y-4 gap-x-2">
+                {desktopIcons.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => handleIconTap(item)}
+                      className="group flex! flex-col items-center gap-1.5 p-1 rounded-2xl active:scale-90 transition-transform cursor-pointer"
+                    >
+                      <div
+                        className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-md ${item.tile}`}
+                      >
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-slate-100 text-[10px] leading-tight font-medium drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] truncate w-full text-center">
+                        {item.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="h-1" />
+          </div>
+        ) : (
+          /* Desktop & Tablet Medium Icon Grid (auto-wraps columns safely above dock) */
+          <div className="flex-1 min-h-0 px-4 pt-4 pb-24 flex flex-col flex-wrap content-start items-start gap-2.5 overflow-hidden">
+            {desktopIcons.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => handleIconTap(item)}
+                  className="group w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl hover:bg-[#1a1a24]/65 hover:backdrop-blur-md border border-transparent hover:border-[#ff4d5a]/30 transition-all duration-200 cursor-pointer text-center"
+                >
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-md group-hover:scale-108 group-hover:-translate-y-0.5 transition-all duration-200 ${item.tile}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="text-slate-100 text-[11px] leading-tight font-medium group-hover:text-[#ff858f] drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.9)] truncate w-full">
+                    {item.name}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {windows.map((win) => (
           <DesktopWindow
@@ -333,6 +425,7 @@ const Desktop = () => {
             isMinimized={win.isMinimized}
             isMaximized={win.isMaximized}
             isActive={activeWindowId === win.id}
+            isMobile={isMobileLayout}
             zIndex={win.zIndex}
             defaultSize={win.defaultSize}
             onClose={handleCloseWindow}
@@ -353,11 +446,14 @@ const Desktop = () => {
           </DesktopWindow>
         ))}
 
-        <BottomNav
-          openWindows={windows}
-          onOpenWindow={handleOpenWindow}
-          activeWindowId={activeWindowId}
-        />
+        {/* Hide bottom dock on mobile while a full-screen app sheet is open so nothing gets covered */}
+        {!hasVisibleMobileApp && (
+          <BottomNav
+            openWindows={windows}
+            onOpenWindow={handleOpenWindow}
+            activeWindowId={activeWindowId}
+          />
+        )}
       </div>
     </div>
   );

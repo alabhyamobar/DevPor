@@ -269,8 +269,11 @@ const FlappyBirdGame = () => {
 
       {/* Game Stage */}
       <div
-        className="relative w-full max-w-md h-[400px] rounded-2xl border border-[#ff4d5a]/40 overflow-hidden shadow-2xl bg-[#111118] cursor-pointer group"
-        onClick={handleJump}
+        className="relative w-full max-w-[380px] aspect-square max-h-[56dvh] rounded-2xl border border-[#ff4d5a]/40 overflow-hidden shadow-2xl bg-[#111118] cursor-pointer group touch-manipulation"
+        onPointerDown={(e) => {
+          if (e.target.closest("button")) return;
+          handleJump();
+        }}
       >
         <canvas
           ref={canvasRef}
