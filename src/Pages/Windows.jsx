@@ -3,60 +3,84 @@ import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import BootLoader from "../components/BootLoader";
 import ArchWindow from "../components/ArchWindow";
+import AndroidBootAndLock from "../components/AndroidBootAndLock";
 
 const FRAME_W = 1920;
 const FRAME_H = 1080;
 
 // Exact inner monitor screen bounds on hero/scroll/frame_0120.webp
 const DESKTOP_SCREEN = { x0: 90, y0: 0, x1: 1802, y1: 1080 };
-// Inner phone screen bounds on mobile_webp50/frame_0192.webp
-const MOBILE_SCREEN = { x0: 726, y0: 72, x1: 1200, y1: 984 };
 
-const computeScreenRect = () => {
+// Exact measured inner phone screen bounding box on mobile_webp50/frame_0192.webp
+// (native 1280x720: x=479..806, y=57..654 -> 1920x1080 logical: x=718.5..1209, y=85.5..981)
+const MOBILE_SCREEN = { x0: 718.5, y0: 85.5, x1: 1209, y1: 981 };
+
+// Pixel-exact inner display contour (including rounded corners, subtle phone tilt, and top notch)
+const MOBILE_PHONE_CLIP_PATH =
+  "polygon(7.95% 0.50%, 5.50% 1.34%, 3.67% 2.51%, 2.75% 3.69%, 2.45% 5.53%, 2.14% 5.70%, 1.83% 22.78%, 1.53% 22.95%, 1.53% 35.18%, 1.22% 35.34%, 1.22% 46.23%, 0.92% 46.40%, 0.92% 59.13%, 0.61% 59.30%, 0.61% 72.53%, 0.31% 72.70%, 0.31% 86.60%, 0.00% 86.77%, 0.00% 93.47%, 0.31% 93.63%, 0.31% 95.14%, 1.22% 96.65%, 4.28% 98.49%, 7.03% 99.16%, 10.70% 99.33%, 11.01% 99.50%, 44.95% 99.66%, 45.26% 99.83%, 66.67% 99.83%, 66.97% 100.00%, 89.91% 100.00%, 90.21% 99.83%, 92.66% 99.66%, 94.80% 98.99%, 96.33% 98.16%, 97.86% 96.65%, 98.17% 95.14%, 98.47% 94.97%, 98.78% 72.19%, 99.08% 72.03%, 99.08% 55.28%, 99.39% 55.11%, 99.39% 37.19%, 99.69% 37.02%, 99.69% 20.60%, 100.00% 20.44%, 100.00% 4.86%, 99.08% 3.18%, 98.17% 2.35%, 96.02% 1.17%, 93.58% 0.50%, 90.83% 0.34%, 90.52% 0.17%, 77.06% 0.17%, 76.15% 0.67%, 75.84% 1.84%, 74.62% 3.18%, 74.01% 3.52%, 71.87% 4.02%, 31.19% 4.02%, 28.44% 3.52%, 27.22% 2.85%, 26.30% 1.34%, 26.30% 0.67%, 25.08% 0.00%, 11.31% 0.00%)";
+
+const computeScreenRect = (containerEl) => {
   if (typeof window === "undefined") {
     return { left: 0, top: 0, width: 1280, height: 720, isMobile: false };
   }
 
-  const vw = window.innerWidth;
-  const vh = window.visualViewport?.height || window.innerHeight;
-  const isMobile = vw < 1024;
+  const bounds = containerEl?.getBoundingClientRect();
+  const vw = bounds?.width || window.innerWidth;
+  const vh =
+    bounds?.height || window.visualViewport?.height || window.innerHeight;
+  const isMobile = window.innerWidth < 1024;
   const scale = Math.max(vw / FRAME_W, vh / FRAME_H);
   const offsetX = (vw - FRAME_W * scale) / 2;
   const offsetY = (vh - FRAME_H * scale) / 2;
 
-  const box = isMobile ? MOBILE_SCREEN : DESKTOP_SCREEN;
-  const left = Math.max(0, offsetX + box.x0 * scale);
-  const top = Math.max(0, offsetY + box.y0 * scale);
-  const right = Math.min(vw, offsetX + box.x1 * scale);
-  const bottom = Math.min(vh, offsetY + box.y1 * scale);
+  if (isMobile) {
+    // Keep exact un-clamped projected bounds so MOBILE_PHONE_CLIP_PATH stays 100% pixel-locked to frame_0192.webp
+    const left = offsetX + MOBILE_SCREEN.x0 * scale;
+    const top = offsetY + MOBILE_SCREEN.y0 * scale;
+    const width = (MOBILE_SCREEN.x1 - MOBILE_SCREEN.x0) * scale;
+    const height = (MOBILE_SCREEN.y1 - MOBILE_SCREEN.y0) * scale;
+    return { left, top, width, height, isMobile: true };
+  }
+
+  const left = Math.max(0, offsetX + DESKTOP_SCREEN.x0 * scale);
+  const top = Math.max(0, offsetY + DESKTOP_SCREEN.y0 * scale);
+  const right = Math.min(vw, offsetX + DESKTOP_SCREEN.x1 * scale);
+  const bottom = Math.min(vh, offsetY + DESKTOP_SCREEN.y1 * scale);
 
   return {
     left,
     top,
     width: Math.max(200, right - left),
     height: Math.max(200, bottom - top),
-    isMobile,
+    isMobile: false,
   };
 };
 
 const Windows = ({ show }) => {
   const [bootComplete, setBootComplete] = useState(false);
   const [isZooming, setIsZooming] = useState(false);
-  const [rect, setRect] = useState(computeScreenRect);
+  const [rect, setRect] = useState(() => computeScreenRect(null));
+  const containerRef = useRef(null);
   const screenRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const handleResize = () => {
-      if (!isZooming) setRect(computeScreenRect());
+    const syncRect = () => {
+      if (!isZooming) {
+        setRect(computeScreenRect(containerRef.current));
+      }
     };
-    window.addEventListener("resize", handleResize);
-    window.visualViewport?.addEventListener("resize", handleResize);
+
+    const rafId = requestAnimationFrame(syncRect);
+    window.addEventListener("resize", syncRect);
+    window.visualViewport?.addEventListener("resize", syncRect);
+
     return () => {
-      window.removeEventListener("resize", handleResize);
-      window.visualViewport?.removeEventListener("resize", handleResize);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", syncRect);
+      window.visualViewport?.removeEventListener("resize", syncRect);
     };
-  }, [isZooming]);
+  }, [isZooming, show]);
 
   const handleZoomToDesktop = () => {
     if (isZooming) return;
@@ -68,14 +92,18 @@ const Windows = ({ show }) => {
       return;
     }
 
+    const bounds = containerRef.current?.getBoundingClientRect();
+    const targetW = bounds?.width || window.innerWidth;
+    const targetH = bounds?.height || window.innerHeight;
+
     gsap.to(el, {
       left: 0,
       top: 0,
-      width: window.innerWidth,
-      height: window.innerHeight,
+      width: targetW,
+      height: targetH,
       borderRadius: 0,
-      scale: 1.06,
-      duration: 0.68,
+      scale: rect.isMobile ? 1.04 : 1.06,
+      duration: 0.65,
       ease: "power3.inOut",
       onComplete: () => {
         navigate("/desktop", { state: { zoomTransition: true } });
@@ -85,25 +113,44 @@ const Windows = ({ show }) => {
 
   if (!show) return null;
 
+  const mobileMaskStyle =
+    rect.isMobile && !isZooming
+      ? {
+          clipPath: MOBILE_PHONE_CLIP_PATH,
+          WebkitClipPath: MOBILE_PHONE_CLIP_PATH,
+        }
+      : {};
+
   return (
     <div
-      className={`fixed inset-0 pointer-events-none ${
+      ref={containerRef}
+      className={`fixed inset-0 w-full h-[100dvh] overflow-hidden pointer-events-none ${
         isZooming ? "z-[200]" : "z-[50]"
       }`}
     >
       <div
         ref={screenRef}
-        className={`absolute pointer-events-auto bg-[#16161f] overflow-hidden shadow-[inset_0_0_24px_rgba(0,0,0,0.65)] will-change-transform ${
-          rect.isMobile ? "rounded-[26px]" : "rounded-[4px]"
+        className={`absolute pointer-events-auto overflow-hidden will-change-transform ${
+          rect.isMobile
+            ? isZooming
+              ? "bg-[#12121b] rounded-[28px]"
+              : "bg-[#12121b]"
+            : "bg-[#16161f] rounded-[4px] shadow-[inset_0_0_24px_rgba(0,0,0,0.65)]"
         }`}
         style={{
           left: `${rect.left}px`,
           top: `${rect.top}px`,
           width: `${rect.width}px`,
           height: `${rect.height}px`,
+          ...mobileMaskStyle,
         }}
       >
-        {bootComplete ? (
+        {rect.isMobile ? (
+          <AndroidBootAndLock
+            isZooming={isZooming}
+            onUnlock={handleZoomToDesktop}
+          />
+        ) : bootComplete ? (
           <div className="w-full h-full anime-fade-in">
             <ArchWindow
               isZooming={isZooming}
