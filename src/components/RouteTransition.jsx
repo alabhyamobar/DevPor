@@ -7,6 +7,8 @@ const RouteTransition = ({ children }) => {
   const contentRef = useRef(null);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+
     const el = contentRef.current;
     if (!el) return undefined;
 
@@ -30,8 +32,8 @@ const RouteTransition = ({ children }) => {
   }, [location]);
 
   return (
-    <div className="relative w-full min-h-screen">
-      <div ref={contentRef} className="w-full min-h-screen">
+    <div className="relative w-full min-h-[100dvh] bg-[#0b0b12]">
+      <div ref={contentRef} className="w-full min-h-[100dvh] bg-[#0b0b12]">
         {children}
       </div>
     </div>

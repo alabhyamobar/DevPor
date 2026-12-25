@@ -75,8 +75,15 @@ const Windows = ({ show }) => {
     window.addEventListener("resize", syncRect);
     window.visualViewport?.addEventListener("resize", syncRect);
 
+    let ro = null;
+    if (typeof ResizeObserver === "function" && containerRef.current) {
+      ro = new ResizeObserver(syncRect);
+      ro.observe(containerRef.current);
+    }
+
     return () => {
       cancelAnimationFrame(rafId);
+      ro?.disconnect();
       window.removeEventListener("resize", syncRect);
       window.visualViewport?.removeEventListener("resize", syncRect);
     };
@@ -124,7 +131,7 @@ const Windows = ({ show }) => {
   return (
     <div
       ref={containerRef}
-      className={`fixed inset-0 w-full h-[100dvh] overflow-hidden pointer-events-none ${
+      className={`fixed inset-0 w-full h-full overflow-hidden pointer-events-none ${
         isZooming ? "z-[200]" : "z-[50]"
       }`}
     >

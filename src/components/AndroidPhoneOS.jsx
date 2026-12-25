@@ -148,6 +148,20 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
+  // Lock root viewport scrolling while Android Phone OS is mounted so zero white space or extra scroll can ever appear
+  useEffect(() => {
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, []);
+
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
@@ -277,7 +291,7 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
   return (
     <div
       onClick={() => initSoothingAudio()}
-      className="h-[100dvh] w-screen overflow-hidden select-none bg-[#0b0b12] flex items-center justify-center relative"
+      className="fixed inset-0 w-full h-full overflow-hidden overscroll-none select-none bg-[#0b0b12] flex items-center justify-center"
     >
       {/* Ambient backdrop visible only on wider tablet viewports around the centered flagship Android frame */}
       <div className="hidden sm:block pointer-events-none absolute inset-0 overflow-hidden">
@@ -363,7 +377,7 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
               setShadeOpen((prev) => !prev);
             }
           }}
-          className="relative z-40 shrink-0 h-11 px-5 flex items-center justify-between text-xs font-mono font-semibold text-white bg-gradient-to-b from-black/55 to-transparent cursor-pointer"
+          className="relative z-40 shrink-0 h-9 px-4 flex items-center justify-between text-xs font-mono font-semibold text-white bg-gradient-to-b from-black/55 to-transparent cursor-pointer"
         >
           <div className="flex items-center gap-2">
             <span className="tracking-tight">
@@ -452,41 +466,41 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
               </div>
             </div>
           ) : (
-            /* Aesthetic Android 15 Material You + Moe Anime Home Screen */
-            <div className="flex-1 min-h-0 flex flex-col justify-between px-4 pt-2 pb-2.5 overflow-y-auto no-scrollbar">
+            /* Aesthetic Android 15 Material You + Moe Anime Home Screen (fits viewport cleanly with zero scroll needed) */
+            <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 px-3.5 pt-1 pb-2 overflow-y-auto no-scrollbar overscroll-contain">
               {/* Top Section: Material You At-a-Glance Clock Widget + Search Pill + Bento Row */}
-              <div className="space-y-3">
+              <div className="space-y-2 shrink-0">
                 {/* At-a-Glance Material You Hero Widget */}
-                <div className="relative rounded-[28px] bg-[#171723]/76 backdrop-blur-2xl border border-white/12 p-4 shadow-[0_16px_42px_rgba(0,0,0,0.45)] overflow-hidden">
-                  <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-[#ff4d5a]/22 blur-2xl" />
-                  <div className="relative flex items-center justify-between gap-3">
+                <div className="relative rounded-[24px] bg-[#171723]/76 backdrop-blur-2xl border border-white/12 px-3.5 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden">
+                  <div className="pointer-events-none absolute -top-12 -right-12 w-32 h-32 rounded-full bg-[#ff4d5a]/22 blur-2xl" />
+                  <div className="relative flex items-center justify-between gap-2.5">
                     <div>
                       <div className="flex items-baseline gap-1 font-bold tracking-tight leading-none">
-                        <span className="text-[2.6rem] text-white">
+                        <span className="text-[2.1rem] text-white">
                           {hours}
                         </span>
-                        <span className="text-[2.2rem] text-[#ff5e6c] animate-pulse">
+                        <span className="text-[1.8rem] text-[#ff5e6c] animate-pulse">
                           :
                         </span>
-                        <span className="text-[2.6rem] bg-gradient-to-r from-[#ffd1dc] to-[#ff6b78] bg-clip-text text-transparent">
+                        <span className="text-[2.1rem] bg-gradient-to-r from-[#ffd1dc] to-[#ff6b78] bg-clip-text text-transparent">
                           {minutes}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs font-mono text-slate-300">
+                      <p className="mt-1 text-[11px] font-mono text-slate-300">
                         {dateLine}
                       </p>
-                      <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/6 border border-white/10 text-[10px] font-mono text-[#ffd1dc]">
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/6 border border-white/10 text-[9.5px] font-mono text-[#ffd1dc]">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                         <span>MERN · GenAI · WebGL</span>
                       </div>
                     </div>
 
                     {/* Right Material You Action Pill Stack */}
-                    <div className="flex flex-col items-end gap-2">
+                    <div className="flex flex-col items-end gap-1.5">
                       <button
                         type="button"
                         onClick={handleCycleTheme}
-                        className="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#ff4d5a]/28 to-[#ff7584]/22 border border-[#ff7584]/45 text-[#ffe2e7] text-[10px] font-mono font-semibold flex! items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
+                        className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#ff4d5a]/28 to-[#ff7584]/22 border border-[#ff7584]/45 text-[#ffe2e7] text-[10px] font-mono font-semibold flex! items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
                       >
                         <Sparkles className="w-3 h-3 text-[#ff7584]" />
                         <span>Theme</span>
@@ -507,17 +521,17 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                 {/* Iconic Android Material You Search / Command Capsule */}
                 <form
                   onSubmit={handleSearchSubmit}
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-full bg-[#171723]/82 backdrop-blur-xl border border-white/12 shadow-lg focus-within:border-[#ff5e6c]/60 transition-colors"
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#171723]/82 backdrop-blur-xl border border-white/12 shadow-lg focus-within:border-[#ff5e6c]/60 transition-colors"
                 >
                   <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#ff5e6c] to-[#e11d48] flex items-center justify-center text-white shrink-0 shadow-sm">
-                    <Search className="w-3.5 h-3.5" />
+                    <Search className="w-3 h-3" />
                   </div>
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search apps or run contact.sh..."
-                    className="flex-1 min-w-0 bg-transparent text-xs text-slate-100 placeholder:text-slate-400 focus:outline-none font-mono"
+                    className="flex-1 min-w-0 bg-transparent text-[11.5px] text-slate-100 placeholder:text-slate-400 focus:outline-none font-mono"
                   />
                   {searchQuery ? (
                     <button
@@ -541,7 +555,7 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                 </form>
 
                 {/* Bento Aesthetic Dual Mini-Widgets Row */}
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   {/* Profile Mini Widget */}
                   <div
                     role="button"
@@ -553,55 +567,55 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                         handleOpenApp("about");
                       }
                     }}
-                    className="rounded-[24px] bg-[#181825]/76 backdrop-blur-xl border border-white/12 p-3 flex flex-col justify-between gap-2 active:scale-[0.97] transition-transform cursor-pointer shadow-md"
+                    className="rounded-[20px] bg-[#181825]/76 backdrop-blur-xl border border-white/12 p-2.5 flex flex-col justify-between gap-1.5 active:scale-[0.97] transition-transform cursor-pointer shadow-md"
                   >
                     <div className="flex items-center justify-between">
-                      <div className="w-8 h-8 rounded-2xl bg-gradient-to-br from-[#ff5e6c] to-[#be123c] flex items-center justify-center text-white font-bold text-xs shadow-md shadow-[#ff4757]/30">
-                        <Code2 className="w-4 h-4" />
+                      <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#ff5e6c] to-[#be123c] flex items-center justify-center text-white font-bold text-xs shadow-md shadow-[#ff4757]/30">
+                        <Code2 className="w-3.5 h-3.5" />
                       </div>
                       <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-[#ff4d5a]/18 text-[#ff9aa4]">
                         モエ OS
                       </span>
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-white leading-tight truncate">
+                      <p className="text-[11.5px] font-bold text-white leading-tight truncate">
                         Alabhya Mobar
                       </p>
-                      <p className="text-[10px] font-mono text-slate-400 truncate mt-0.5">
+                      <p className="text-[9.5px] font-mono text-slate-400 truncate mt-0.5">
                         Full-Stack · AI
                       </p>
                     </div>
                   </div>
 
                   {/* Ambient Audio + Quick Arcade Widget */}
-                  <div className="rounded-[24px] bg-[#181825]/76 backdrop-blur-xl border border-white/12 p-3 flex flex-col justify-between gap-2 shadow-md">
+                  <div className="rounded-[20px] bg-[#181825]/76 backdrop-blur-xl border border-white/12 p-2.5 flex flex-col justify-between gap-1.5 shadow-md">
                     <div className="flex items-center justify-between">
                       <button
                         type="button"
                         onClick={handleToggleAudio}
                         aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-                        className={`w-8 h-8 rounded-2xl border flex! items-center justify-center active:scale-90 transition-all cursor-pointer ${
+                        className={`w-7 h-7 rounded-xl border flex! items-center justify-center active:scale-90 transition-all cursor-pointer ${
                           isMuted
                             ? "bg-white/6 border-white/12 text-slate-400"
                             : "bg-[#38bdf8]/18 border-[#38bdf8]/45 text-[#38bdf8]"
                         }`}
                       >
                         {isMuted ? (
-                          <VolumeX className="w-4 h-4" />
+                          <VolumeX className="w-3.5 h-3.5" />
                         ) : (
-                          <Volume2 className="w-4 h-4" />
+                          <Volume2 className="w-3.5 h-3.5" />
                         )}
                       </button>
 
                       {/* Mini Audio Visualizer Bars */}
-                      <div className="flex items-end gap-[3px] h-4 pr-0.5">
+                      <div className="flex items-end gap-[3px] h-3.5 pr-0.5">
                         {[0, 0.25, 0.5, 0.15].map((delay, i) => (
                           <span
                             key={i}
                             className={`w-[3px] rounded-full ${
                               isMuted
                                 ? "h-1.5 bg-slate-600"
-                                : "h-4 bg-gradient-to-t from-[#ff4d5a] to-[#ffd1dc] android-eq-bar"
+                                : "h-3.5 bg-gradient-to-t from-[#ff4d5a] to-[#ffd1dc] android-eq-bar"
                             }`}
                             style={
                               isMuted ? undefined : { animationDelay: `${delay}s` }
@@ -623,10 +637,10 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                       }}
                       className="cursor-pointer active:opacity-80"
                     >
-                      <p className="text-xs font-bold text-white leading-tight truncate">
+                      <p className="text-[11.5px] font-bold text-white leading-tight truncate">
                         {isMuted ? "Audio Muted" : "Lo-Fi Synth"}
                       </p>
-                      <p className="text-[10px] font-mono text-[#ff9aa4] truncate mt-0.5">
+                      <p className="text-[9.5px] font-mono text-[#ff9aa4] truncate mt-0.5">
                         Tap · Play Flappy →
                       </p>
                     </div>
@@ -635,13 +649,13 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
               </div>
 
               {/* Android 4-Column Material You Squircle App Grid */}
-              <div className="my-3 rounded-[28px] bg-[#141420]/66 backdrop-blur-xl border border-white/10 p-3.5 shadow-xl">
+              <div className="my-auto rounded-[24px] bg-[#141420]/66 backdrop-blur-xl border border-white/10 px-3 py-2.5 shadow-xl">
                 {filteredApps.length === 0 ? (
-                  <div className="py-5 text-center font-mono text-xs text-slate-400">
+                  <div className="py-4 text-center font-mono text-xs text-slate-400">
                     No matching app. Press Enter to open Termux.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-4 gap-y-3.5 gap-x-2">
+                  <div className="grid grid-cols-4 gap-y-2.5 gap-x-2">
                     {filteredApps.map((app) => {
                       const Icon = app.icon;
                       return (
@@ -649,17 +663,17 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                           key={app.id}
                           type="button"
                           onClick={() => handleAppAction(app)}
-                          className="group flex! flex-col items-center gap-1.5 active:scale-90 transition-transform cursor-pointer"
+                          className="group flex! flex-col items-center gap-1 active:scale-90 transition-transform cursor-pointer"
                         >
                           <div
-                            className={`relative w-[50px] h-[50px] rounded-[18px] bg-gradient-to-br border shadow-lg flex items-center justify-center ${app.tile}`}
+                            className={`relative w-[46px] h-[46px] rounded-[16px] bg-gradient-to-br border shadow-lg flex items-center justify-center ${app.tile}`}
                           >
-                            <Icon className="w-[22px] h-[22px]" strokeWidth={2} />
+                            <Icon className="w-[20px] h-[20px]" strokeWidth={2} />
                             {app.type === "link" && (
-                              <ExternalLink className="w-2.5 h-2.5 absolute top-1.5 right-1.5 opacity-70" />
+                              <ExternalLink className="w-2.5 h-2.5 absolute top-1 right-1 opacity-70" />
                             )}
                           </div>
-                          <span className="text-[10.5px] font-medium text-slate-100 leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] truncate w-full text-center">
+                          <span className="text-[10px] font-medium text-slate-100 leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] truncate w-full text-center">
                             {app.label}
                           </span>
                         </button>
@@ -670,7 +684,7 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
               </div>
 
               {/* Floating Frosted Glass Android Dock */}
-              <div className="rounded-[26px] bg-[#161623]/84 backdrop-blur-2xl border border-white/14 px-3 py-2.5 shadow-[0_14px_36px_rgba(0,0,0,0.55)]">
+              <div className="shrink-0 rounded-[22px] bg-[#161623]/84 backdrop-blur-2xl border border-white/14 px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.55)]">
                 <div className="grid grid-cols-4 gap-2">
                   {dockApps.map((app) => {
                     const Icon = app.icon;
@@ -684,9 +698,9 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                         className="flex! flex-col items-center justify-center gap-1 active:scale-90 transition-transform cursor-pointer"
                       >
                         <div
-                          className={`w-11 h-11 rounded-[16px] bg-gradient-to-br border shadow-md flex items-center justify-center ${app.tile}`}
+                          className={`w-10 h-10 rounded-[14px] bg-gradient-to-br border shadow-md flex items-center justify-center ${app.tile}`}
                         >
-                          <Icon className="w-5 h-5" strokeWidth={2} />
+                          <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
                         </div>
                         <span
                           className={`h-1 rounded-full transition-all ${
@@ -955,7 +969,7 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
         {/* Authentic Android Bottom Navigation Bar (Back · Home · Recents) */}
         <nav
           aria-label="Android System Navigation"
-          className="relative z-40 shrink-0 h-12 px-10 bg-[#0f0f17]/92 backdrop-blur-xl border-t border-white/8 flex items-center justify-between"
+          className="relative z-40 shrink-0 h-11 px-10 bg-[#0f0f17]/92 backdrop-blur-xl border-t border-white/8 flex items-center justify-between"
         >
           <button
             type="button"

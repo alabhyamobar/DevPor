@@ -52,6 +52,7 @@ const closeFrame = (frame) => {
 };
 
 const Landing = ({ onReady }) => {
+  const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
   const onReadyRef = useRef(onReady);
 
@@ -62,6 +63,7 @@ const Landing = ({ onReady }) => {
   const [button, setButton] = useState(false);
   const [boot, setBoot] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [scrollLocked, setScrollLocked] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(
     typeof window !== "undefined" ? window.innerWidth < 1024 : false,
   );
@@ -75,6 +77,20 @@ const Landing = ({ onReady }) => {
   }, []);
 
   useEffect(() => {
+    if (!scrollLocked && !boot) return undefined;
+    const prevHtml = document.documentElement.style.overflow;
+    const prevBody = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+
+    return () => {
+      document.documentElement.style.overflow = prevHtml;
+      document.body.style.overflow = prevBody;
+    };
+  }, [scrollLocked, boot]);
+
+  useEffect(() => {
     const checkBreakpoint = () => {
       const isMobile = window.innerWidth < 1024;
       if (isMobile !== isMobileOrTablet) {
@@ -86,8 +102,9 @@ const Landing = ({ onReady }) => {
   }, [isMobileOrTablet]);
 
   useEffect(() => {
+    const wrapper = wrapperRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return undefined;
+    if (!wrapper || !canvas) return undefined;
 
     const ctx = canvas.getContext("2d", { alpha: false });
     const controller = new AbortController();
@@ -104,7 +121,6 @@ const Landing = ({ onReady }) => {
     const initialReadyScroll = isMobileOrTablet ? 16 : 24;
     const evictMargin = 4;
     const fetchConcurrency = isMobileOrTablet ? 4 : 6;
-    const scrollEndDist = isMobileOrTablet ? "+=2600" : "+=4000";
 
     const getIdleSrc = (idx) =>
       isMobileOrTablet
@@ -497,6 +513,8 @@ const Landing = ({ onReady }) => {
         renderScrollFrame(maxFrame, true);
         stopSpring();
         setButton(true);
+        setScrollLocked(true);
+        window.scrollTo(0, 0);
         return;
       }
 
@@ -521,12 +539,31 @@ const Landing = ({ onReady }) => {
 
     setCanvasSize();
     window.addEventListener("resize", setCanvasSize);
+    window.visualViewport?.addEventListener("resize", setCanvasSize);
 
+    let resizeObserver = null;
+    if (typeof ResizeObserver === "function") {
+      resizeObserver = new ResizeObserver(() => setCanvasSize());
+      resizeObserver.observe(canvas);
+    }
+
+    const completeScrollSequence = (st) => {
+      if (completed) return;
+      completed = true;
+      mode = "scroll";
+      stopIdleLoop();
+      st?.disable();
+
+      scrollProgress = 1;
+      targetFrame = scrollTotal - 1;
+      startSpring();
+    };
+
+    // Pin-free exact scroll runway: zero GSAP pin-spacer bloat and zero white space below canvas
     const scrollTriggerInstance = ScrollTrigger.create({
-      trigger: canvas,
+      trigger: wrapper,
       start: "top top",
-      end: scrollEndDist,
-      pin: true,
+      end: "bottom bottom",
 
       onUpdate: (self) => {
         if (completed) return;
@@ -547,18 +584,15 @@ const Landing = ({ onReady }) => {
         if (mode === "scroll") {
           startSpring();
         }
+
+        // Handle subpixel mobile scroll ceilings cleanly at the exact end of the runway
+        if (scrollProgress >= 0.992) {
+          completeScrollSequence(self);
+        }
       },
 
       onLeave: (self) => {
-        if (completed) return;
-        completed = true;
-        mode = "scroll";
-        stopIdleLoop();
-        self.disable();
-
-        scrollProgress = 1;
-        targetFrame = scrollTotal - 1;
-        startSpring();
+        completeScrollSequence(self);
       },
     });
 
@@ -569,7 +603,9 @@ const Landing = ({ onReady }) => {
       stopIdleLoop();
       stopSpring();
       controller.abort();
+      resizeObserver?.disconnect();
       window.removeEventListener("resize", setCanvasSize);
+      window.visualViewport?.removeEventListener("resize", setCanvasSize);
 
       scrollTriggerInstance.kill();
       ScrollTrigger.getAll().forEach((t) => t.kill());
@@ -586,15 +622,21 @@ const Landing = ({ onReady }) => {
     };
   }, [isMobileOrTablet]);
 
+  // Once the final frame is locked, keep document height strictly 100dvh with zero extra scroll space
+  const runwayClass = scrollLocked
+    ? "h-[100dvh] overflow-hidden"
+    : isMobileOrTablet
+      ? "h-[calc(100dvh+2200px)]"
+      : "h-[calc(100vh+3600px)]";
+
   return (
     <div
-      className={`relative touch-pan-y ${
-        isMobileOrTablet ? "h-[300dvh]" : "h-[400vh]"
-      }`}
+      ref={wrapperRef}
+      className={`relative w-full bg-[#0b0b12] touch-pan-y ${runwayClass}`}
     >
       <canvas
         ref={canvasRef}
-        className="sticky top-0 w-full h-[100dvh] block"
+        className="fixed inset-0 w-full h-full block bg-[#0b0b12]"
       />
 
       {/* Subtle Scroll / Swipe prompt while in idle loop before first scroll */}
