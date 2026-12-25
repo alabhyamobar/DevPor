@@ -1,287 +1,321 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Terminal, Shield, Play } from "lucide-react";
+import gsap from "gsap";
 
-const archLogo = [
-  "                  -`",
-  "                 .o+`",
-  "                `ooo/",
-  "               `+oooo:",
-  "              `+oooooo:",
-  "              -+oooooo+:",
-  "            `/:-:++oooo+:",
-  "           `/++++/+++++++:",
-  "          `/++++++++++++++:",
-  "         `/+++ooooooooooooo/`",
-  "        ./ooosssso++osssssso+`",
-  "       .oossssso-````/ossssss+`",
-  "      -osssssso.      :ssssssso.",
-  "     :osssssss/        osssso+++.",
-  "    /ossssssss/        +ssssooo/-",
-  "  `/ossssso+/:-        -:/+osssso+-",
-  " `+sso+:-`                 `.-/+oso:",
-  " `++:.                           `-/+/",
-  " .`                                 `/"
-];
-
-const bootSequence = [
-  "[    0.000000] Linux version 6.7.4-arch1-1 (gcc 13.2.1)",
-  "[    0.012345] Command line: BOOT_IMAGE=/vmlinuz-linux root=/dev/nvme0n1p2 rw quiet",
-  "[    0.023456] x86/fpu: Supporting XSAVE feature 0x001",
-  "[    0.034567] BIOS-provided physical RAM map:",
-  "[    0.045678] RAMDISK: Loaded initramfs",
-  "[    0.112233] systemd[1]: system initialization complete",
-  "[  OK  ] Created slice User and Session Slice.",
-  "[  OK  ] Started Dispatch Password Requests.",
-  "[  OK  ] Started Journal Service.",
-  "[  OK  ] Started Load Kernel Modules.",
-  "[  OK  ] Mounted Kernel Configuration File System.",
-  "[  OK  ] Mounted POSIX Message Queue File System.",
-  "[  OK  ] Started Apply Kernel Variables.",
-  "[  OK  ] Started udev Kernel Device Manager.",
-  "[  OK  ] Started Network Manager.",
-  "[  OK  ] Reached target Network.",
-  "[  OK  ] Started Authorization Manager.",
-  "[  OK  ] Started Login Service.",
-  "[  OK  ] Started Hostname Service.",
-  "[  OK  ] Mounted /boot.",
-  "[  OK  ] Mounted /home.",
-  "[  OK  ] Reached target Local File Systems.",
-  "[  OK  ] Started Update UTMP about System Boot/Shutdown.",
-  "[  OK  ] Reached target System Initialization.",
-  "[  OK  ] Started GNOME Display Manager.",
-  "[  OK  ] Reached target Graphical Interface.",
-  "",
-  "Arch Linux 6.7.4-arch1-1 (tty1)",
-  "",
-  "archlinux login: root",
-  "Password: ********",
-  "",
-  "Last login: Tue Feb 24 11:42:31 on tty1",
-  "",
-  "[root@archlinux ~]# pacman -Syyu --noconfirm",
-];
+// Continuous single-stroke monoline cursive path: "——— Alabhya ———" (viewBox 0 0 1000 360)
+const ALABHYA_PATH =
+  "M 65 210 L 212 210 C 236 210, 249 198, 262 176 C 275 150, 288 108, 296 94 C 300 88, 304 92, 306 104 C 310 140, 313 180, 316 207 C 317 212, 310 202, 297 186 C 285 172, 269 168, 266 173 C 264 178, 296 176, 328 170 C 348 166, 362 154, 376 132 C 386 116, 394 96, 387 92 C 380 88, 371 110, 367 154 C 364 186, 368 210, 386 210 C 399 210, 410 198, 420 180 C 428 166, 446 160, 456 168 C 446 160, 424 166, 418 186 C 413 203, 424 212, 438 209 C 450 206, 458 190, 462 170 C 458 192, 458 210, 474 210 C 488 210, 502 190, 516 148 C 526 120, 534 96, 526 92 C 519 88, 510 114, 506 158 C 503 188, 505 210, 525 210 C 543 210, 555 196, 555 178 C 555 164, 543 159, 535 167 C 530 173, 535 182, 551 182 C 570 182, 585 166, 598 134 C 608 112, 614 95, 607 92 C 600 89, 592 114, 588 158 C 585 188, 584 204, 584 209 C 589 188, 602 163, 618 163 C 632 163, 630 186, 630 200 C 630 210, 640 212, 651 204 C 659 198, 667 182, 673 166 C 669 188, 671 210, 687 210 C 701 210, 711 192, 717 166 C 713 206, 709 256, 699 282 C 693 294, 679 292, 679 276 C 679 252, 703 224, 735 196 C 747 184, 761 162, 777 166 C 763 160, 743 170, 739 190 C 736 206, 747 212, 761 208 C 773 204, 779 188, 783 170 C 779 192, 781 206, 795 206 C 805 206, 812 192, 824 192 L 935 192";
 
 const PrimaryLoading = () => {
-  const [progress, setProgress] = useState(0);
-  const [lines, setLines] = useState([]);
-  const [cursor, setCursor] = useState(true);
-  const [disclaimerOpen, setDisclaimerOpen] = useState(false);
-  const [linkComplete, setLinkComplete] = useState(false);
-  
+  const pathRef = useRef(null);
+  const highlightPathRef = useRef(null);
+  const glowPathRef = useRef(null);
+  const lightRef = useRef(null);
+  const sparkRef = useRef(null);
   const navigate = useNavigate();
-  const consoleEndRef = useRef(null);
-
-  const disclaimer =
-    "Yeh website poori tarah se mere sapno, imagination, aur countless late-night coding sessions se inspired hai. Har element, har animation, aur har pixel carefully design kiya gaya hai taaki aapko sirf ek website nahi, balki ek experience mile. Agar kahin thodi imperfections dikhe, toh samajh lijiye ki reality abhi bhi perfection ko catch up kar rahi hai. Yeh space meri creativity, learning, aur growth ka digital reflection hai — so scroll kariye, explore kariye, aur iss journey ka hissa baniye.";
 
   useEffect(() => {
-    if (consoleEndRef.current) {
-      consoleEndRef.current.scrollIntoView({ behavior: "smooth" });
+    // Warm up the first landing hero idle frames during the string animation
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 1024;
+    const warmCount = isMobile ? 6 : 12;
+    for (let i = 1; i <= warmCount; i++) {
+      const img = new Image();
+      img.src = isMobile
+        ? `/frames/mobile_webp50/frame_${i.toString().padStart(4, "0")}.webp`
+        : `/frames/hero/idle/frame_${i.toString().padStart(4, "0")}.webp`;
     }
-  }, [lines, progress]);
 
-  useEffect(() => {
-    const cursorBlink = setInterval(() => {
-      setCursor((prev) => !prev);
-    }, 500);
-    return () => clearInterval(cursorBlink);
-  }, []);
+    const path = pathRef.current;
+    const highlightPath = highlightPathRef.current;
+    const glowPath = glowPathRef.current;
+    const light = lightRef.current;
+    const spark = sparkRef.current;
+    if (!path || !highlightPath || !glowPath) return undefined;
 
-  useEffect(() => {
-    let currentVal = 0;
-    
-    const interval = setInterval(() => {
-      let increment = 1;
-      if (currentVal < 30) {
-        increment = Math.floor(Math.random() * 8) + 4;
-      } else if (currentVal >= 30 && currentVal < 70) {
-        increment = Math.floor(Math.random() * 4) + 1;
-      } else if (currentVal >= 70 && currentVal < 88) {
-        increment = Math.random() > 0.8 ? 1 : 0; 
-      } else if (currentVal >= 88 && currentVal < 98) {
-        increment = Math.random() > 0.65 ? 1 : 0; 
-      } else {
-        increment = Math.floor(Math.random() * 2) + 1;
+    const totalLength = path.getTotalLength();
+    const allPaths = [path, highlightPath, glowPath];
+
+    gsap.set(allPaths, {
+      strokeDasharray: totalLength,
+      strokeDashoffset: totalLength,
+    });
+
+    const state = { offset: totalLength, lightX: 160 };
+    const syncOffset = () => {
+      for (const p of allPaths) {
+        p.style.strokeDashoffset = state.offset;
       }
 
-      currentVal = Math.min(currentVal + increment, 100);
-      setProgress(currentVal);
-
-      if (currentVal <= 70) {
-        const linesToShow = Math.floor((currentVal / 70) * bootSequence.length);
-        setLines(bootSequence.slice(0, linesToShow));
-      } else {
-        setLines(bootSequence);
+      if (spark) {
+        const drawn = Math.max(0, Math.min(totalLength, totalLength - state.offset));
+        const pt = path.getPointAtLength(drawn);
+        spark.setAttribute("cx", pt.x);
+        spark.setAttribute("cy", pt.y);
       }
+    };
 
-      if (currentVal === 100) {
-        setLinkComplete(true);
-        clearInterval(interval);
-      }
-    }, 85);
+    const tl = gsap.timeline({
+      onComplete: () => {
+        navigate("/landing");
+      },
+    });
 
-    return () => clearInterval(interval);
-  }, []);
+    // 1. Draw the metallic cursive string left -> right
+    tl.to(spark, { opacity: 1, duration: 0.15, ease: "power1.out" }, 0);
+    tl.to(
+      state,
+      {
+        offset: 0,
+        duration: 2.2,
+        ease: "power1.inOut",
+        onUpdate: syncOffset,
+      },
+      0,
+    );
+    tl.to(spark, { opacity: 0, duration: 0.25, ease: "power2.out" }, "-=0.2");
 
-  const drawBar = (pct) => {
-    const width = 20;
-    const filled = Math.floor((pct / 100) * width);
-    const empty = width - filled;
-    return `[${"=".repeat(filled)}${filled < width ? ">" : ""}${" ".repeat(Math.max(0, empty - 1))}] ${pct}%`;
-  };
+    // 2. Sweep the specular light across the metallic letters for a liquid-chrome glint
+    tl.to(
+      state,
+      {
+        lightX: 900,
+        duration: 0.8,
+        ease: "sine.inOut",
+        onUpdate: () => {
+          if (light) light.setAttribute("x", state.lightX.toFixed(1));
+        },
+      },
+      "-=0.15",
+    );
+    tl.to(
+      glowPath,
+      {
+        opacity: 0.62,
+        duration: 0.35,
+        ease: "sine.inOut",
+        yoyo: true,
+        repeat: 1,
+      },
+      "<",
+    );
 
-  const corePct = Math.min(100, Math.floor(Math.max(0, (progress - 70) / 10) * 100));
-  const extraPct = Math.min(100, Math.floor(Math.max(0, (progress - 80) / 10) * 100));
-  const commPct = Math.min(100, Math.floor(Math.max(0, (progress - 90) / 10) * 100));
+    // 3. Pull the metallic string smoothly out to the right into /landing
+    tl.to(state, {
+      offset: -totalLength,
+      duration: 0.85,
+      ease: "power2.in",
+      onUpdate: () => {
+        for (const p of allPaths) {
+          p.style.strokeDashoffset = state.offset;
+        }
+      },
+    });
+
+    return () => {
+      tl.kill();
+    };
+  }, [navigate]);
 
   return (
-    <div className="min-h-screen w-screen bg-[#070514] relative overflow-hidden flex flex-col items-center justify-center font-mono text-slate-200 select-none scanline-overlay">
-      
-
-      
-      <div className="w-full h-screen bg-[#101D29]/92 backdrop-blur-md flex flex-col z-10 relative overflow-hidden">
-        
-        <header className="h-10 bg-[#152331] border-b border-slate-700/60 px-4 flex justify-between items-center text-slate-300 text-xs select-none">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-[#EF5A5A]" />
-            <span className="w-3 h-3 rounded-full bg-[#E1C340]" />
-            <span className="w-3 h-3 rounded-full bg-[#52C452]" />
-          </div>
-          <div className="flex items-center gap-1.5 font-bold font-mono tracking-wide text-cyan-400">
-            <Terminal className="w-4 h-4" />
-            <span>root@archlinux: ~/bootloader</span>
-          </div>
-          <div className="w-14" />
-        </header>
-
-        
-        <div className="flex-1 p-6 flex overflow-hidden bg-[#101D29]/95 text-xs text-green-400 font-mono">
-          
-          <div className="hidden md:block text-[#00AEEF] whitespace-pre text-[10px] leading-tight select-none mr-6">
-            {archLogo.map((line, i) => (
-              <div key={i}>{line}</div>
-            ))}
-          </div>
-
-          
-          <div className="flex-1 flex flex-col justify-between overflow-hidden">
-            <div className="flex-1 overflow-y-auto terminal-scroll space-y-1 pr-2">
-              {lines.map((line, i) => {
-                const isOk = line.startsWith("[  OK  ]");
-                return (
-                  <div key={i}>
-                    {isOk ? (
-                      <span>
-                        [ <span className="text-cyan-400 font-bold">OK</span> ]{line.slice(8)}
-                      </span>
-                    ) : (
-                      line
-                    )}
-                  </div>
-                );
-              })}
-
-              
-              {progress >= 70 && (
-                <div className="space-y-1 mt-2 border-t border-cyan-500/20 pt-2 text-[#00AEEF]">
-                  <div>:: Synchronizing package databases...</div>
-                  <div>
-                    {"  "}core.db{"      "}{drawBar(corePct)} ( 133.5 KiB/s )
-                  </div>
-                  {progress >= 80 && (
-                    <div>
-                      {"  "}extra.db{"     "}{drawBar(extraPct)} (   2.4 MiB/s )
-                    </div>
-                  )}
-                  {progress >= 90 && (
-                    <div>
-                      {"  "}community.db{" "}{drawBar(commPct)} (   4.1 MiB/s )
-                    </div>
-                  )}
-                </div>
-              )}
-
-              
-              {progress === 100 && (
-                <div className="space-y-1 mt-2 text-green-400">
-                  <div>:: Starting full system upgrade...</div>
-                  <div className="text-slate-400 font-medium"> there is nothing to do</div>
-                  <div className="flex items-center gap-1 mt-1 text-cyan-400">
-                    <span>[root@archlinux ~]# ./enter_experience.sh</span>
-                    <span className="text-cyan-400 font-bold">{cursor ? "█" : " "}</span>
-                  </div>
-                </div>
-              )}
-
-              <div ref={consoleEndRef} />
-            </div>
-          </div>
-        </div>
-
-        
-        <footer className="h-16 bg-[#152331] border-t border-slate-700/60 px-5 flex justify-between items-center z-10">
-          <button
-            onClick={() => setDisclaimerOpen(true)}
-            className="flex items-center gap-2 border border-yellow-500/40 hover:border-yellow-400 bg-yellow-950/20 hover:bg-yellow-900/30 px-4 py-2 rounded-lg text-yellow-400 text-xs font-semibold tracking-wider transition-all duration-300 shadow-md cursor-pointer"
+    <div className="min-h-screen w-screen bg-black flex items-center justify-center overflow-hidden select-none px-4">
+      <svg
+        viewBox="0 0 1000 360"
+        className="w-full max-w-[920px] h-auto overflow-visible"
+        role="img"
+        aria-label="Alabhya metallic loading animation"
+      >
+        <defs>
+          {/* Anodized metallic coral-salmon -> rose-pink -> magenta tonal bands */}
+          <linearGradient
+            id="alabhyaMetallicBase"
+            x1="65"
+            y1="90"
+            x2="935"
+            y2="290"
+            gradientUnits="userSpaceOnUse"
           >
-            <Shield className="w-3.5 h-3.5" />
-            READ DISCLAIMER
-          </button>
+            <stop offset="0%" stopColor="#d95258" />
+            <stop offset="16%" stopColor="#ff8a8a" />
+            <stop offset="32%" stopColor="#e85b74" />
+            <stop offset="48%" stopColor="#ff9ec4" />
+            <stop offset="65%" stopColor="#ea5ea8" />
+            <stop offset="82%" stopColor="#ffa2ea" />
+            <stop offset="100%" stopColor="#d94bc4" />
+          </linearGradient>
 
-          {linkComplete ? (
-            <button
-              onClick={() => navigate("/landing")}
-              className="flex items-center gap-2 border-2 border-cyan-400 bg-cyan-500/10 hover:bg-cyan-400 hover:text-slate-950 px-6 py-2.5 rounded-lg text-cyan-300 font-extrabold text-xs tracking-widest transition-all duration-300 shadow-lg shadow-cyan-500/30 animate-pulse cursor-pointer animate-none"
+          {/* Crisp bright specular chrome rim highlight in the same coral-pink hue */}
+          <linearGradient
+            id="alabhyaMetallicRim"
+            x1="65"
+            y1="0"
+            x2="935"
+            y2="0"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#ffd7d7" />
+            <stop offset="50%" stopColor="#ffe0f0" />
+            <stop offset="100%" stopColor="#ffd4fa" />
+          </linearGradient>
+
+          {/* 3D cylindrical bevel + specular reflection metallic filter */}
+          <filter
+            id="alabhyaMetallicTexture"
+            x="-15%"
+            y="-25%"
+            width="130%"
+            height="150%"
+            colorInterpolationFilters="sRGB"
+          >
+            {/* Cylindrical height map from stroke alpha */}
+            <feGaussianBlur in="SourceAlpha" stdDeviation="2.1" result="heightMap" />
+
+            {/* Subtle brushed-metal directional grain */}
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.04 0.35"
+              numOctaves="2"
+              seed="7"
+              result="brushNoise"
+            />
+            <feColorMatrix
+              in="brushNoise"
+              type="matrix"
+              values="0 0 0 0 1  0 0 0 0 0.85  0 0 0 0 0.92  0 0 0 0.14 0"
+              result="softBrush"
+            />
+
+            {/* Overhead glossy metallic specular reflection */}
+            <feSpecularLighting
+              in="heightMap"
+              surfaceScale="5"
+              specularConstant="1.25"
+              specularExponent="28"
+              lightingColor="#ffeef7"
+              result="specLight"
             >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              RUN LINK
-            </button>
-          ) : (
-            <div className="flex items-center gap-1.5 border border-slate-700/50 bg-slate-800/20 px-5 py-2.5 rounded-lg text-slate-500 text-xs tracking-wider">
-              <span>SYSTEM BOOTING {progress}%</span>
-            </div>
-          )}
-        </footer>
-      </div>
+              <fePointLight ref={lightRef} x="160" y="-40" z="160" />
+            </feSpecularLighting>
+            <feComposite
+              in="specLight"
+              in2="SourceAlpha"
+              operator="in"
+              result="clippedSpec"
+            />
 
-      
-      {disclaimerOpen && (
-        <div className="fixed inset-0 z-[300] bg-black/75 flex items-center justify-center p-4 backdrop-blur-md">
-          <div className="w-full max-w-md glass-panel-heavy rounded-2xl shadow-2xl overflow-hidden font-mono flex flex-col relative animate-in zoom-in-95 duration-200">
-            
-            <div className="border-b border-cyan-500/20 px-4 py-3 flex justify-between items-center text-cyan-300 text-xs font-bold bg-[#152331]">
-              <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-yellow-500" />
-                <span>COGNITIVE COMPLIANCE</span>
-              </div>
-              <button
-                onClick={() => setDisclaimerOpen(false)}
-                className="text-slate-400 hover:text-white transition-colors cursor-pointer font-bold"
-              >
-                [X]
-              </button>
-            </div>
+            {/* Subtle lower metallic depth shading */}
+            <feDiffuseLighting
+              in="heightMap"
+              surfaceScale="2.6"
+              diffuseConstant="1.05"
+              lightingColor="#ffffff"
+              result="diffLight"
+            >
+              <feDistantLight azimuth="235" elevation="52" />
+            </feDiffuseLighting>
+            <feComposite
+              in="SourceGraphic"
+              in2="diffLight"
+              operator="arithmetic"
+              k1="0.88"
+              k2="0.28"
+              k3="0"
+              k4="0"
+              result="shadedBase"
+            />
 
-            
-            <div className="p-6 flex-1 text-xs text-slate-300 leading-relaxed max-h-[300px] overflow-y-auto pr-3 scrollbar-thin scrollbar-thumb-cyan-500/20 bg-[#101D29]">
-              <p className="indent-4 text-justify text-slate-300 leading-relaxed">
-                {disclaimer}
-              </p>
-            </div>
+            {/* Overlay micro brushed-metal texture inside stroke */}
+            <feComposite
+              in="softBrush"
+              in2="SourceAlpha"
+              operator="in"
+              result="clippedBrush"
+            />
+            <feBlend
+              in="shadedBase"
+              in2="clippedBrush"
+              mode="screen"
+              result="brushedBase"
+            />
 
-            
-            <div className="bg-[#152331] px-4 py-3 border-t border-cyan-500/20 flex justify-end">
-              <button
-                onClick={() => setDisclaimerOpen(false)}
-                className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-4 py-2 rounded-lg transition-all cursor-pointer shadow-md shadow-cyan-950/30"
-              >
-                CLOSE
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+            {/* Add bright chrome specular reflection */}
+            <feComposite
+              in="brushedBase"
+              in2="clippedSpec"
+              operator="arithmetic"
+              k1="0"
+              k2="1"
+              k3="0.85"
+              k4="0"
+              result="metallicFinal"
+            />
+            <feComposite in="metallicFinal" in2="SourceAlpha" operator="in" />
+          </filter>
+
+          {/* Soft outer neon-rose ambient bloom */}
+          <filter
+            id="alabhyaStringGlow"
+            x="-20%"
+            y="-40%"
+            width="140%"
+            height="180%"
+          >
+            <feGaussianBlur stdDeviation="8" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Soft ambient coral-pink bloom behind the metallic wire */}
+        <path
+          ref={glowPathRef}
+          d={ALABHYA_PATH}
+          fill="none"
+          stroke="url(#alabhyaMetallicBase)"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          filter="url(#alabhyaStringGlow)"
+          opacity="0.34"
+        />
+
+        {/* Main 3D brushed-metallic coral-to-pink cursive wire */}
+        <path
+          ref={pathRef}
+          d={ALABHYA_PATH}
+          fill="none"
+          stroke="url(#alabhyaMetallicBase)"
+          strokeWidth="8.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          filter="url(#alabhyaMetallicTexture)"
+        />
+
+        {/* Thin upper-ridge chrome glint highlight */}
+        <path
+          ref={highlightPathRef}
+          d={ALABHYA_PATH}
+          fill="none"
+          stroke="url(#alabhyaMetallicRim)"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          transform="translate(-0.6, -1.5)"
+          opacity="0.62"
+        />
+
+        {/* Luminous metallic spark tracking the leading tip */}
+        <circle
+          ref={sparkRef}
+          cx="65"
+          cy="210"
+          r="5"
+          fill="#ffe4f2"
+          filter="url(#alabhyaStringGlow)"
+          opacity="0"
+        />
+      </svg>
     </div>
   );
 };
