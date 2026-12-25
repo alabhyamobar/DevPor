@@ -53,8 +53,10 @@ const closeFrame = (frame) => {
   }
 };
 
-const Landing = () => {
+const Landing = ({ onReady }) => {
   const canvasRef = useRef(null);
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const [button, setButton] = useState(false);
   const [boot, setBoot] = useState(false);
@@ -390,12 +392,14 @@ const Landing = () => {
         });
         await Promise.all(idleWorkers);
         if (disposed) return;
+        onReadyRef.current?.();
       } else {
         // Mobile: load and paint scroll frame 0 immediately
         const firstBmp = await ensureScrollBitmap(0);
         if (firstBmp && !disposed) {
           drawBitmap(firstBmp, true);
         }
+        if (!disposed) onReadyRef.current?.();
       }
 
       if (!disposed) {
