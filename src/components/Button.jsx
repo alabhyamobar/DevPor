@@ -6,16 +6,15 @@ const FRAME_W = 1920;
 const FRAME_H = 1080;
 
 // Desktop: Bottom-right corner inside the monitor screen (inner bezel at x=1800, bottom at y=1080)
-// Anchored by the button's bottom-right corner with balanced 56px padding inside the monitor
-// (and cleanly inside the VS Code scrollbar divider at x=1768).
-const DESKTOP_ANCHOR = { x: 1744, y: 1024 };
+// Shifted slightly left from the right bezel/scrollbar for generous breathing room.
+const DESKTOP_ANCHOR = { x: 1708, y: 1024 };
 
 // Mobile: Centered inside the smartphone screen right below the green progress bar
 const MOBILE_ANCHOR = { x: 960, y: 770 };
 
 const computePosition = (isMobile) => {
   if (typeof window === "undefined") {
-    return { left: 0, top: 0, size: 56 };
+    return { left: 0, top: 0, size: 66 };
   }
 
   const vw = window.innerWidth;
@@ -25,7 +24,7 @@ const computePosition = (isMobile) => {
   const offsetY = (vh - FRAME_H * scale) / 2;
 
   const anchor = isMobile ? MOBILE_ANCHOR : DESKTOP_ANCHOR;
-  const size = Math.round(Math.max(48, Math.min(60, 56 * scale)));
+  const size = Math.round(Math.max(56, Math.min(72, 66 * scale)));
 
   const half = size / 2;
   const rawX = offsetX + anchor.x * scale;
@@ -78,7 +77,7 @@ const Button = ({ show, onClick, isMobile = false }) => {
     height: `${pos.size}px`,
   };
 
-  const craterSize = Math.max(38, pos.size - 8);
+  const craterSize = Math.max(46, pos.size - 8);
 
   return (
     <div style={positionStyle} className="fixed z-[100]">

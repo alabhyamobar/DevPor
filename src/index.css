@@ -141,32 +141,32 @@ button.learn-more:active::before {
   }
 }
 
-/* Sculpted 3D moon-crater concave well: raised outer rim + deep top-left inner shadow + lit bottom-right inner curve */
+/* Sculpted 3D moon-crater concave well: raised outer rim + top-left inner shadow + lit bottom-right inner curve */
 .crater-shell {
-  background: linear-gradient(145deg, #2b1822 0%, #1c1620 48%, #3c1826 100%);
-  border: 1.5px solid rgba(255, 133, 143, 0.42);
+  background: linear-gradient(145deg, #4b2434 0%, #2f202d 48%, #5e273a 100%);
+  border: 1.5px solid rgba(255, 172, 182, 0.56);
 }
 
 .crater-well {
   background: radial-gradient(
     circle at 70% 70%,
-    #ff7585 0%,
-    #e63950 38%,
-    #9b1933 74%,
-    #4c0d1e 100%
+    #ffa3b0 0%,
+    #ff6475 38%,
+    #cc2f4d 74%,
+    #7e1d34 100%
   );
   box-shadow:
-    inset 5px 6px 12px rgba(10, 3, 8, 0.82),
-    inset 2px 2px 4px rgba(0, 0, 0, 0.88),
-    inset -4px -4px 10px rgba(255, 160, 174, 0.48),
-    inset -1.5px -1.5px 3px rgba(255, 224, 230, 0.62),
-    0 1px 2px rgba(255, 150, 165, 0.35);
+    inset 5px 6px 12px rgba(26, 6, 14, 0.62),
+    inset 2px 2px 4px rgba(20, 4, 12, 0.68),
+    inset -4px -4px 10px rgba(255, 200, 210, 0.58),
+    inset -1.5px -1.5px 3px rgba(255, 240, 243, 0.72),
+    0 1px 2px rgba(255, 180, 192, 0.42);
 }
 
 .crater-well:active {
   box-shadow:
-    inset 7px 8px 15px rgba(8, 2, 6, 0.92),
-    inset -3px -3px 8px rgba(255, 140, 156, 0.35);
+    inset 7px 8px 15px rgba(20, 4, 12, 0.75),
+    inset -3px -3px 8px rgba(255, 184, 196, 0.45);
 }
 
 .runner-radar-1 {
