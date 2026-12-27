@@ -392,9 +392,8 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
               <span className="w-1 h-1 rounded-full bg-[#38bdf8]/65" />
             </span>
             <ChevronDown
-              className={`w-3 h-3 text-[#ff9aa4] transition-transform duration-200 ${
-                shadeOpen ? "rotate-180" : ""
-              }`}
+              className={`w-3 h-3 text-[#ff9aa4] transition-transform duration-200 ${shadeOpen ? "rotate-180" : ""
+                }`}
             />
           </div>
 
@@ -598,11 +597,10 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                         type="button"
                         onClick={handleToggleAudio}
                         aria-label={isMuted ? "Unmute audio" : "Mute audio"}
-                        className={`w-7 h-7 rounded-xl border flex! items-center justify-center active:scale-90 transition-all cursor-pointer ${
-                          isMuted
-                            ? "bg-white/6 border-white/12 text-slate-400"
-                            : "bg-[#38bdf8]/18 border-[#38bdf8]/45 text-[#38bdf8]"
-                        }`}
+                        className={`w-7 h-7 rounded-xl border flex! items-center justify-center active:scale-90 transition-all cursor-pointer ${isMuted
+                          ? "bg-white/6 border-white/12 text-slate-400"
+                          : "bg-[#38bdf8]/18 border-[#38bdf8]/45 text-[#38bdf8]"
+                          }`}
                       >
                         {isMuted ? (
                           <VolumeX className="w-3.5 h-3.5" />
@@ -616,11 +614,10 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                         {[0, 0.25, 0.5, 0.15].map((delay, i) => (
                           <span
                             key={i}
-                            className={`w-[3px] rounded-full ${
-                              isMuted
-                                ? "h-1.5 bg-slate-600"
-                                : "h-3.5 bg-gradient-to-t from-[#ff4d5a] to-[#ffd1dc] android-eq-bar"
-                            }`}
+                            className={`w-[3px] rounded-full ${isMuted
+                              ? "h-1.5 bg-slate-600"
+                              : "h-3.5 bg-gradient-to-t from-[#ff4d5a] to-[#ffd1dc] android-eq-bar"
+                              }`}
                             style={
                               isMuted ? undefined : { animationDelay: `${delay}s` }
                             }
@@ -721,11 +718,10 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                           />
                         </div>
                         <span
-                          className={`h-1 rounded-full transition-all ${
-                            isRecent
-                              ? "w-4 bg-[#ff5e6c]"
-                              : "w-1 bg-white/20"
-                          }`}
+                          className={`h-1 rounded-full transition-all ${isRecent
+                            ? "w-4 bg-[#ff5e6c]"
+                            : "w-1 bg-white/20"
+                            }`}
                         />
                       </button>
                     );
@@ -777,11 +773,10 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                 <button
                   type="button"
                   onClick={handleToggleAudio}
-                  className={`p-3 rounded-[22px] border text-left flex! items-center gap-2.5 active:scale-95 transition-all cursor-pointer ${
-                    !isMuted
-                      ? "bg-gradient-to-r from-[#ff4d5a] to-[#e11d48] border-[#ff9aa4]/50 text-white"
-                      : "bg-white/6 border-white/10 text-slate-300"
-                  }`}
+                  className={`p-3 rounded-[22px] border text-left flex! items-center gap-2.5 active:scale-95 transition-all cursor-pointer ${!isMuted
+                    ? "bg-gradient-to-r from-[#ff4d5a] to-[#e11d48] border-[#ff9aa4]/50 text-white"
+                    : "bg-white/6 border-white/10 text-slate-300"
+                    }`}
                 >
                   {isMuted ? (
                     <VolumeX className="w-4 h-4 shrink-0" />
@@ -823,11 +818,10 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                       return next;
                     });
                   }}
-                  className={`p-3 rounded-[22px] border text-left flex! items-center gap-2.5 active:scale-95 transition-all cursor-pointer ${
-                    showPetals
-                      ? "bg-[#25192a] border-[#ff7584]/45 text-[#ffe2e7]"
-                      : "bg-white/6 border-white/10 text-slate-300"
-                  }`}
+                  className={`p-3 rounded-[22px] border text-left flex! items-center gap-2.5 active:scale-95 transition-all cursor-pointer ${showPetals
+                    ? "bg-[#25192a] border-[#ff7584]/45 text-[#ffe2e7]"
+                    : "bg-white/6 border-white/10 text-slate-300"
+                    }`}
                 >
                   <Flower2 className="w-4 h-4 text-[#ff8a95] shrink-0" />
                   <div className="min-w-0">
@@ -1015,9 +1009,8 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
             type="button"
             onClick={handleNavRecents}
             aria-label="Recent Apps"
-            className={`w-11 h-9 rounded-full hover:bg-white/8 flex! items-center justify-center active:scale-90 transition-all cursor-pointer ${
-              recentsOpen ? "text-[#ff5e6c]" : "text-slate-300 hover:text-white"
-            }`}
+            className={`w-11 h-9 rounded-full hover:bg-white/8 flex! items-center justify-center active:scale-90 transition-all cursor-pointer ${recentsOpen ? "text-[#ff5e6c]" : "text-slate-300 hover:text-white"
+              }`}
           >
             <Square className="w-4 h-4" strokeWidth={2.2} />
           </button>

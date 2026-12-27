@@ -167,8 +167,8 @@ const buildDefaultIconPositions = () => {
       const candidate = saved[item.id];
       const base =
         candidate &&
-        typeof candidate.x === "number" &&
-        typeof candidate.y === "number"
+          typeof candidate.x === "number" &&
+          typeof candidate.y === "number"
           ? snapToGrid(candidate.x, candidate.y, metrics)
           : snapToGrid(defaults[item.id].x, defaults[item.id].y, metrics);
 
@@ -581,18 +581,16 @@ const Desktop = () => {
                   left: `${pos.x}px`,
                   top: `${pos.y}px`,
                 }}
-                className={`group absolute w-20 touch-none flex flex-col items-center gap-1.5 p-1.5 rounded-2xl border text-center select-none ${
-                  isDragging
-                    ? "z-30 cursor-grabbing scale-106 bg-white/[0.10] border-white/25 backdrop-blur-md shadow-2xl transition-none"
-                    : "z-10 cursor-grab border-transparent hover:bg-white/[0.06] hover:backdrop-blur-md hover:border-white/14 transition-[left,top,background-color,border-color,transform] duration-200 ease-out"
-                }`}
+                className={`group absolute w-20 touch-none flex flex-col items-center gap-1.5 p-1.5 rounded-2xl border text-center select-none ${isDragging
+                  ? "z-30 cursor-grabbing scale-106 bg-white/[0.10] border-white/25 backdrop-blur-md shadow-2xl transition-none"
+                  : "z-10 cursor-grab border-transparent hover:bg-white/[0.06] hover:backdrop-blur-md hover:border-white/14 transition-[left,top,background-color,border-color,transform] duration-200 ease-out"
+                  }`}
               >
                 <div
-                  className={`relative w-12 h-12 rounded-[16px] liquid-glass-icon flex items-center justify-center overflow-hidden transition-transform duration-200 ${
-                    isDragging
-                      ? "scale-105 ring-1 ring-[#ff858f]/55"
-                      : "group-hover:scale-108 group-hover:-translate-y-0.5"
-                  } ${item.tile}`}
+                  className={`relative w-12 h-12 rounded-[16px] liquid-glass-icon flex items-center justify-center overflow-hidden transition-transform duration-200 ${isDragging
+                    ? "scale-105 ring-1 ring-[#ff858f]/55"
+                    : "group-hover:scale-108 group-hover:-translate-y-0.5"
+                    } ${item.tile}`}
                 >
                   <span
                     aria-hidden="true"

@@ -54,11 +54,10 @@ const BottomNav = ({ openWindows, onOpenWindow, activeWindowId }) => {
               type="button"
               onClick={() => onOpenWindow(id)}
               title={title}
-              className={`relative group w-10 h-10 rounded-full liquid-glass-icon overflow-visible flex! items-center justify-center transition-all duration-300 hover:scale-115 hover:-translate-y-1.5 cursor-pointer ${iconColor} ${
-                active
-                  ? "ring-1 ring-white/55 shadow-[0_0_16px_rgba(255,77,90,0.45)]"
-                  : "opacity-92 hover:opacity-100"
-              }`}
+              className={`relative group w-10 h-10 rounded-full liquid-glass-icon overflow-visible flex! items-center justify-center transition-all duration-300 hover:scale-115 hover:-translate-y-1.5 cursor-pointer ${iconColor} ${active
+                ? "ring-1 ring-white/55 shadow-[0_0_16px_rgba(255,77,90,0.45)]"
+                : "opacity-92 hover:opacity-100"
+                }`}
             >
               <span
                 aria-hidden="true"
@@ -67,11 +66,10 @@ const BottomNav = ({ openWindows, onOpenWindow, activeWindowId }) => {
               <item.Icon className="relative z-10 w-[18px] h-[18px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] transition-transform duration-200 group-hover:scale-105" />
               {open && (
                 <span
-                  className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full transition-all duration-300 ${
-                    minimized
-                      ? "w-1.5 h-1.5 bg-slate-400"
-                      : "w-3.5 h-1 bg-[#ff5e6c] shadow-[0_0_8px_#ff4d5a]"
-                  }`}
+                  className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full transition-all duration-300 ${minimized
+                    ? "w-1.5 h-1.5 bg-slate-400"
+                    : "w-3.5 h-1 bg-[#ff5e6c] shadow-[0_0_8px_#ff4d5a]"
+                    }`}
                 />
               )}
             </button>
