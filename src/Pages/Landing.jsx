@@ -56,14 +56,16 @@ const closeFrame = (frame) => {
   }
 };
 
-const Landing = ({ onReady }) => {
+const Landing = ({ onReady, onProgress }) => {
   const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
   const onReadyRef = useRef(onReady);
+  const onProgressRef = useRef(onProgress);
 
   useEffect(() => {
     onReadyRef.current = onReady;
-  }, [onReady]);
+    onProgressRef.current = onProgress;
+  }, [onReady, onProgress]);
 
   const [button, setButton] = useState(false);
   const [boot, setBoot] = useState(false);
@@ -397,6 +399,15 @@ const Landing = ({ onReady }) => {
 
     const bootstrapFrames = async () => {
       const initialScrollCount = Math.min(initialReadyScroll, scrollTotal);
+      const totalUnits = Math.max(1, idleCount + initialScrollCount);
+      let loadedUnits = 0;
+      const reportStep = () => {
+        loadedUnits += 1;
+        if (!disposed) {
+          onProgressRef.current?.(Math.min(1, loadedUnits / totalUnits));
+        }
+      };
+
       try {
         const loadIdleFrame = async (idx) => {
           try {
@@ -415,6 +426,8 @@ const Landing = ({ onReady }) => {
             }
           } catch {
             // Aborted on unmount
+          } finally {
+            reportStep();
           }
         };
 
@@ -438,6 +451,7 @@ const Landing = ({ onReady }) => {
           async () => {
             while (!disposed && scrollNext < initialScrollCount) {
               await ensureScrollBitmap(scrollNext++);
+              reportStep();
             }
           },
         );
@@ -448,6 +462,7 @@ const Landing = ({ onReady }) => {
         }
       } finally {
         if (!disposed) {
+          onProgressRef.current?.(1);
           onReadyRef.current?.();
         }
       }
