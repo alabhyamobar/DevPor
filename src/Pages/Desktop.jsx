@@ -24,7 +24,6 @@ const wallpapers = [
   { name: "Japanese Fuji Sakura Dark", url: "/images/japanese_fuji.png" },
   { name: "Japanese Light Sunrise", url: "/images/japanese_light.png" },
   { name: "Japanese Torii Night", url: "/images/japanese_torii.png" },
-  { name: "Cyberpunk Arch Neon", url: "/images/arch_wallpaper.png" },
   { name: "Classic Dark Arch", url: "/images/archbg.jpg" },
 ];
 
@@ -512,7 +511,7 @@ const Desktop = () => {
 
           <div className="absolute inset-0 moe-halftone opacity-25" />
           <div className="hidden md:flex absolute right-8 bottom-24 flex-col items-end gap-1 text-white/15 font-mono pointer-events-none">
-            <span className="text-4xl font-bold tracking-[0.2em]">モエ</span>
+            <span className="text-4xl font-bold tracking-[0.2em]">オキシトシン</span>
             <span className="text-[11px] tracking-[0.35em] text-[#ff858f]/45">
               DEVPOR 11 // ANIME EDITION
             </span>

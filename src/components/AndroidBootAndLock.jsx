@@ -279,8 +279,8 @@ const AndroidBootAndLock = ({ onUnlock, isZooming = false }) => {
           </div>
 
           <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[9px] font-mono text-slate-400">
-            <span className="text-[#ffd1dc]">4 Native Apps</span>
-            <span>6 Wallpapers</span>
+            <span className="text-[#ffd1dc]">7 Native Apps</span>
+            <span>5 Wallpapers</span>
             <span className="text-[#38bdf8]">5G Ready</span>
           </div>
         </div>
