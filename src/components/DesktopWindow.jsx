@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Minus, Square, Copy, X, ChevronLeft } from "lucide-react";
+import LiquidGlassBackdrop from "./LiquidGlassBackdrop";
 
 const TOP_BAR_H = 36;
 const MIN_WIDTH = 360;
@@ -57,6 +58,7 @@ const DesktopWindow = ({
   isMaximized,
   isActive = true,
   isMobile = false,
+  wallpaper = null,
   zIndex,
   onClose,
   onMinimize,
@@ -73,6 +75,8 @@ const DesktopWindow = ({
   const [interaction, setInteraction] = useState(null); // null | "drag" | "resize"
 
   const preSnapBoundsRef = useRef(null);
+  const windowElRef = useRef(null);
+  const pointerRef = useRef({ x: 220, y: 120, inside: 0 });
   const dragRef = useRef({
     startX: 0,
     startY: 0,
@@ -321,6 +325,21 @@ const DesktopWindow = ({
     onMaximize(id);
   };
 
+  const handleWindowMouseMove = (e) => {
+    const el = windowElRef.current;
+    if (!el || interaction !== null) return;
+    const r = el.getBoundingClientRect();
+    const px = Math.round(e.clientX - r.left);
+    const py = Math.round(e.clientY - r.top);
+    pointerRef.current = { x: px, y: py, inside: 1 };
+    el.style.setProperty("--lg-x", `${px}px`);
+    el.style.setProperty("--lg-y", `${py}px`);
+  };
+
+  const handleWindowMouseLeave = () => {
+    pointerRef.current = { ...pointerRef.current, inside: 0 };
+  };
+
   if (!isOpen || isMinimized) return null;
 
   // Native Full-Screen Moe Mobile App Sheet (< 768px) — zero cramped floating boxes or overlapping docks
@@ -370,6 +389,18 @@ const DesktopWindow = ({
 
   const isInteracting = interaction !== null;
   const isFullEdge = isMaximized || snapMode !== null;
+  const effectiveRadius = isMaximized ? 0 : snapMode ? 8 : 20;
+  const effectiveBounds = isMaximized
+    ? {
+        x: 0,
+        y: TOP_BAR_H,
+        w: typeof window !== "undefined" ? window.innerWidth : bounds.w,
+        h:
+          typeof window !== "undefined"
+            ? window.innerHeight - TOP_BAR_H
+            : bounds.h,
+      }
+    : bounds;
 
   const windowStyle = isMaximized
     ? {
@@ -425,30 +456,57 @@ const DesktopWindow = ({
       )}
 
       <div
-        className={`fixed flex flex-col bg-[#1a1a23]/92 backdrop-blur-2xl border overflow-hidden ${
+        ref={windowElRef}
+        className={`fixed flex flex-col overflow-clip ${
           isInteracting
             ? "select-none transition-none"
             : "transition-[top,left,width,height,border-radius,box-shadow,border-color,opacity] duration-200 ease-out"
         } ${
           isActive
-            ? "border-[#ff4d5a]/45 shadow-[0_28px_70px_rgba(0,0,0,0.78),0_0_24px_rgba(255,77,90,0.14)] opacity-100"
-            : "border-white/10 shadow-[0_16px_42px_rgba(0,0,0,0.55)] opacity-92"
+            ? "liquid-glass-window opacity-100"
+            : "liquid-glass-window-inactive opacity-92"
         }`}
-        style={windowStyle}
+        style={{
+          ...windowStyle,
+          borderRadius: `${effectiveRadius}px`,
+          "--lg-x": "24%",
+          "--lg-y": "14%",
+        }}
         onMouseDown={() => onFocus(id)}
+        onMouseMove={handleWindowMouseMove}
+        onMouseLeave={handleWindowMouseLeave}
       >
-        {/* Subtle Moe crimson Mica bleed shining behind the top-left of the glass */}
-        <div
-          className={`pointer-events-none absolute -top-16 -left-16 w-56 h-56 rounded-full bg-[#ff4757]/16 blur-3xl z-0 transition-opacity duration-300 ${
-            isActive ? "opacity-100" : "opacity-40"
-          }`}
+        {/* Real Three.js GLSL Optical Snell's-Law Liquid Glass Refraction & RGB Chromatic Dispersion */}
+        <LiquidGlassBackdrop
+          bounds={effectiveBounds}
+          borderRadius={effectiveRadius}
+          isActive={isActive}
+          wallpaper={wallpaper}
+          pointerRef={pointerRef}
         />
 
-        {/* Moe Windows 11 Titlebar (Drag to Pan, Double-Click to Maximize/Restore) */}
+        {/* Very subtle low-glare pointer sheen */}
         <div
-          className={`relative z-10 h-11 border-b border-white/8 px-4 flex justify-between items-center select-none shrink-0 ${
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 z-[1] transition-opacity duration-300 ${
+            isActive ? "opacity-100" : "opacity-30"
+          }`}
+          style={{
+            background:
+              "radial-gradient(380px circle at var(--lg-x, 24%) var(--lg-y, 14%), rgba(255, 255, 255, 0.035), rgba(255, 120, 140, 0.015) 35%, transparent 68%)",
+          }}
+        />
+        {/* Subtle top refraction hairline */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-8 top-0 h-[1px] z-20 bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-60"
+        />
+
+        {/* Refractive Liquid Glass Titlebar (Drag to Pan, Double-Click to Maximize/Restore) */}
+        <div
+          className={`relative z-20 h-11 px-4 flex justify-between items-center select-none shrink-0 liquid-glass-titlebar ${
             interaction === "drag" ? "cursor-grabbing" : "cursor-grab"
-          } ${isActive ? "bg-[#21212f]/96" : "bg-[#1a1a25]/92"}`}
+          }`}
           onPointerDown={handleTitlePointerDown}
           onPointerMove={handleTitlePointerMove}
           onPointerUp={handleTitlePointerUp}
@@ -538,9 +596,9 @@ const DesktopWindow = ({
           </div>
         </div>
 
-        {/* Window Content (disable pointer events during active drag/resize so iframes/canvases never swallow events) */}
+        {/* Transparent Refractive Content Well so Three.js refracted glass shines through cleanly */}
         <div
-          className={`relative z-10 flex-1 overflow-auto bg-[#15151e]/92 text-slate-100 font-sans ${
+          className={`relative z-10 flex-1 min-h-0 overflow-auto bg-transparent text-slate-100 font-sans ${
             isInteracting ? "pointer-events-none select-none" : ""
           }`}
         >

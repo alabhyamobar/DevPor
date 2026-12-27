@@ -13,14 +13,38 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toggleGlobalMute, subscribeAudioState } from "../utils/soothingAudio";
+import LiquidGlassBackdrop from "./LiquidGlassBackdrop";
 
-const TopBar = ({ activeWindowTitle, onOpenWindow }) => {
+const TopBar = ({ activeWindowTitle, onOpenWindow, wallpaper = null }) => {
   const [time, setTime] = useState(new Date());
   const [download, setDownload] = useState("1.2");
   const [upload, setUpload] = useState("0.4");
   const [isMuted, setIsMuted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [barBounds, setBarBounds] = useState(() => ({
+    x: 0,
+    y: 0,
+    w: typeof window !== "undefined" ? window.innerWidth : 1440,
+    h: 36,
+  }));
+  const barRef = useRef(null);
+  const pointerRef = useRef({ x: 300, y: 18, inside: 0 });
   const menuRef = useRef(null);
+
+  useEffect(() => {
+    const syncBar = () => {
+      const r = barRef.current?.getBoundingClientRect();
+      setBarBounds({
+        x: r ? Math.round(r.left) : 0,
+        y: r ? Math.round(r.top) : 0,
+        w: r ? Math.round(r.width) : window.innerWidth,
+        h: r ? Math.round(r.height) : 36,
+      });
+    };
+    syncBar();
+    window.addEventListener("resize", syncBar);
+    return () => window.removeEventListener("resize", syncBar);
+  }, []);
 
   useEffect(() => {
     const unsub = subscribeAudioState((muted) => setIsMuted(muted));
@@ -46,14 +70,45 @@ const TopBar = ({ activeWindowTitle, onOpenWindow }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const handleBarMouseMove = (e) => {
+    const r = barRef.current?.getBoundingClientRect();
+    if (!r) return;
+    pointerRef.current = {
+      x: Math.round(e.clientX - r.left),
+      y: Math.round(e.clientY - r.top),
+      inside: 1,
+    };
+  };
+
+  const handleBarMouseLeave = () => {
+    pointerRef.current = { ...pointerRef.current, inside: 0 };
+  };
+
   return (
-    <div className="w-full h-9 bg-[#14141d]/88 backdrop-blur-xl border-b border-white/10 px-3 flex justify-between items-center text-xs text-slate-200 select-none z-[100] relative shadow-lg">
+    <div
+      ref={barRef}
+      onMouseMove={handleBarMouseMove}
+      onMouseLeave={handleBarMouseLeave}
+      className="w-full h-9 px-3 flex justify-between items-center text-xs text-slate-200 select-none z-[100] relative border-b border-white/12 shadow-[0_8px_26px_rgba(0,0,0,0.45),inset_0_-1px_0_rgba(56,189,248,0.12),inset_0_1px_0_rgba(255,255,255,0.12)]"
+    >
+      {/* Real Three.js GLSL Refractive Liquid Glass Backdrop clipped cleanly to bar bounds */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+        <LiquidGlassBackdrop
+          bounds={barBounds}
+          borderRadius={0}
+          isActive
+          wallpaper={wallpaper}
+          pointerRef={pointerRef}
+        />
+        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/22 to-transparent opacity-55" />
+      </div>
+
       {/* Start / Moe Windows 11 Menu */}
-      <div className="flex items-center gap-3" ref={menuRef}>
+      <div className="relative z-10 flex items-center gap-3" ref={menuRef}>
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
-          className="flex! items-center gap-2 hover:bg-[#ff4d5a]/15 px-2.5 py-1 rounded-lg transition-all cursor-pointer border border-transparent hover:border-[#ff4d5a]/35"
+          className="flex! items-center gap-2 hover:bg-white/10 px-2.5 py-1 rounded-lg transition-all cursor-pointer border border-transparent hover:border-white/20"
           title="DevPor 11 Start Menu"
         >
           <span className="grid grid-cols-2 gap-[2px] w-4 h-4 shrink-0">
@@ -65,13 +120,13 @@ const TopBar = ({ activeWindowTitle, onOpenWindow }) => {
           <span className="font-bold font-mono tracking-wider text-white">
             WIN <span className="text-[#ff4d5a]">11</span>
           </span>
-          <span className="hidden sm:inline-block text-[9px] font-mono text-[#ff858f] bg-[#ff4d5a]/15 px-1.5 py-0.2 rounded-full">
+          <span className="hidden sm:inline-block text-[9px] font-mono text-[#ff858f] bg-[#ff4d5a]/18 px-1.5 py-0.2 rounded-full border border-[#ff5e6c]/30">
             モエ
           </span>
         </button>
 
         {menuOpen && (
-          <div className="absolute top-10 left-3 w-64 bg-[#1a1a24]/95 border border-[#ff4d5a]/30 rounded-2xl shadow-2xl p-2 z-[200] backdrop-blur-2xl">
+          <div className="absolute top-10 left-0 w-64 liquid-glass-window rounded-2xl p-2 z-[200] anime-fade-in">
             <div className="px-3 py-2 border-b border-white/10 font-mono text-[11px] text-[#ff858f] font-semibold flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <Sparkles className="w-3.5 h-3.5 text-[#ff4d5a]" /> Moe Start Menu
@@ -163,8 +218,8 @@ const TopBar = ({ activeWindowTitle, onOpenWindow }) => {
         )}
       </div>
 
-      {/* Center Clock Pill */}
-      <div className="font-mono text-xs text-slate-200 font-semibold tracking-wider bg-[#1e1e2a]/85 border border-white/10 px-3 py-0.5 rounded-full">
+      {/* Center Liquid Glass Clock Pill */}
+      <div className="relative z-10 font-mono text-xs text-white font-semibold tracking-wider liquid-glass-pill px-3.5 py-0.5 rounded-full">
         {time.toLocaleTimeString("en-GB", {
           hour: "2-digit",
           minute: "2-digit",
@@ -173,7 +228,7 @@ const TopBar = ({ activeWindowTitle, onOpenWindow }) => {
       </div>
 
       {/* System Tray */}
-      <div className="flex items-center gap-3 font-mono text-[11px] text-slate-300">
+      <div className="relative z-10 flex items-center gap-3 font-mono text-[11px] text-slate-200">
         <span className="hidden sm:inline text-[#ff858f]">↓ {download} KB/s</span>
         <span className="hidden sm:inline text-[#38bdf8]">↑ {upload} KB/s</span>
         <span className="text-slate-600">|</span>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   User,
   Folder,
@@ -42,42 +42,48 @@ const desktopIcons = [
     id: "about",
     name: "About Me",
     icon: User,
-    tile: "bg-gradient-to-br from-[#ff5e6c] to-[#e63950] text-white border-[#ff8fa0]/40 shadow-[#ff4757]/30",
+    tile: "text-[#ff858f]",
+    tint: "from-[#ff5e6c]/32 via-[#e63950]/14 to-transparent",
     action: "window",
   },
   {
     id: "projects",
     name: "Projects",
     icon: Folder,
-    tile: "bg-gradient-to-br from-[#ff525e] to-[#d92642] text-white border-[#ff858f]/40 shadow-[#ff4757]/30",
+    tile: "text-[#ff9aa4]",
+    tint: "from-[#ff4d5a]/30 via-[#be123c]/14 to-transparent",
     action: "window",
   },
   {
     id: "contact",
     name: "contact.sh",
     icon: Terminal,
-    tile: "bg-[#1d1d28]/90 text-[#38bdf8] border-[#38bdf8]/40 shadow-black/50",
+    tile: "text-[#7dd3fc]",
+    tint: "from-[#38bdf8]/28 via-[#0284c7]/12 to-transparent",
     action: "window",
   },
   {
     id: "flappy",
     name: "Flappy Moe",
     icon: Gamepad2,
-    tile: "bg-gradient-to-br from-[#fb7185] to-[#e11d48] text-white border-[#fda4af]/40 shadow-rose-500/30",
+    tile: "text-[#f9a8d4]",
+    tint: "from-[#f472b6]/30 via-[#a855f7]/14 to-transparent",
     action: "window",
   },
   {
     id: "wallpaper",
     name: "Themes",
     icon: ImageIcon,
-    tile: "bg-[#1d1d28]/90 text-[#ff6b78] border-[#ff4d5a]/40 shadow-black/50",
+    tile: "text-[#fda4af]",
+    tint: "from-[#fb7185]/26 via-[#ff4d5a]/10 to-transparent",
     action: "wallpaper",
   },
   {
     id: "github",
     name: "GitHub",
     icon: Github,
-    tile: "bg-[#1d1d28]/90 text-slate-100 border-white/15 shadow-black/50",
+    tile: "text-slate-100",
+    tint: "from-white/14 via-slate-300/6 to-transparent",
     action: "link",
     url: "https://github.com/alabhyamobar",
   },
@@ -85,7 +91,8 @@ const desktopIcons = [
     id: "linkedin",
     name: "LinkedIn",
     icon: Linkedin,
-    tile: "bg-[#1d1d28]/90 text-[#38bdf8] border-[#38bdf8]/35 shadow-black/50",
+    tile: "text-[#7dd3fc]",
+    tint: "from-[#38bdf8]/26 via-[#0369a1]/12 to-transparent",
     action: "link",
     url: "https://www.linkedin.com/in/alabhya-mobar-8b44b3307/",
   },
@@ -93,11 +100,106 @@ const desktopIcons = [
     id: "instagram",
     name: "Instagram",
     icon: Instagram,
-    tile: "bg-gradient-to-br from-[#ff5e6c]/90 to-[#c026d3]/85 text-white border-pink-300/35 shadow-pink-500/25",
+    tile: "text-[#f9a8d4]",
+    tint: "from-[#ff5e6c]/26 via-[#c026d3]/16 to-transparent",
     action: "link",
     url: "https://www.instagram.com/alabhyamobar/",
   },
 ];
+
+const ICON_CELL_W = 92;
+const ICON_CELL_H = 92;
+const ICON_PAD_X = 16;
+const ICON_PAD_Y = 16;
+const ICON_DOCK_RESERVE = 92;
+const ICON_STORAGE_KEY = "devpor_desktop_icons_v1";
+
+const getGridMetrics = () => {
+  if (typeof window === "undefined") {
+    return { cols: 12, rows: 6, maxX: 1100, maxY: 520 };
+  }
+  const areaW = window.innerWidth;
+  const areaH = Math.max(200, window.innerHeight - 36 - ICON_DOCK_RESERVE);
+  const cols = Math.max(1, Math.floor((areaW - ICON_PAD_X * 2) / ICON_CELL_W));
+  const rows = Math.max(1, Math.floor((areaH - ICON_PAD_Y) / ICON_CELL_H));
+  const maxX = Math.max(ICON_PAD_X, ICON_PAD_X + (cols - 1) * ICON_CELL_W);
+  const maxY = Math.max(ICON_PAD_Y, ICON_PAD_Y + (rows - 1) * ICON_CELL_H);
+  return { cols, rows, maxX, maxY };
+};
+
+const snapToGrid = (x, y, metrics) => {
+  const col = Math.max(
+    0,
+    Math.min(metrics.cols - 1, Math.round((x - ICON_PAD_X) / ICON_CELL_W)),
+  );
+  const row = Math.max(
+    0,
+    Math.min(metrics.rows - 1, Math.round((y - ICON_PAD_Y) / ICON_CELL_H)),
+  );
+  return {
+    col,
+    row,
+    x: ICON_PAD_X + col * ICON_CELL_W,
+    y: ICON_PAD_Y + row * ICON_CELL_H,
+  };
+};
+
+const buildDefaultIconPositions = () => {
+  const metrics = getGridMetrics();
+  const defaults = {};
+  desktopIcons.forEach((item, idx) => {
+    const col = Math.floor(idx / metrics.rows);
+    const row = idx % metrics.rows;
+    defaults[item.id] = {
+      x: ICON_PAD_X + Math.min(col, metrics.cols - 1) * ICON_CELL_W,
+      y: ICON_PAD_Y + row * ICON_CELL_H,
+    };
+  });
+
+  if (typeof window === "undefined") return defaults;
+  try {
+    const saved = JSON.parse(localStorage.getItem(ICON_STORAGE_KEY) || "null");
+    if (!saved || typeof saved !== "object") return defaults;
+
+    const merged = {};
+    const occupied = new Set();
+    desktopIcons.forEach((item) => {
+      const candidate = saved[item.id];
+      const base =
+        candidate &&
+        typeof candidate.x === "number" &&
+        typeof candidate.y === "number"
+          ? snapToGrid(candidate.x, candidate.y, metrics)
+          : snapToGrid(defaults[item.id].x, defaults[item.id].y, metrics);
+
+      const key = `${base.col},${base.row}`;
+      if (!occupied.has(key)) {
+        occupied.add(key);
+        merged[item.id] = { x: base.x, y: base.y };
+      } else {
+        // Find first free cell so restored icons never overlap
+        let placed = false;
+        for (let c = 0; c < metrics.cols && !placed; c++) {
+          for (let r = 0; r < metrics.rows && !placed; r++) {
+            const k = `${c},${r}`;
+            if (!occupied.has(k)) {
+              occupied.add(k);
+              merged[item.id] = {
+                x: ICON_PAD_X + c * ICON_CELL_W,
+                y: ICON_PAD_Y + r * ICON_CELL_H,
+              };
+              placed = true;
+            }
+          }
+        }
+        if (!placed) merged[item.id] = defaults[item.id];
+      }
+    });
+    return merged;
+  } catch {
+    return defaults;
+  }
+};
 
 const Desktop = () => {
   const [maxZIndex, setMaxZIndex] = useState(10);
@@ -106,9 +208,44 @@ const Desktop = () => {
   const [isMobileLayout, setIsMobileLayout] = useState(
     typeof window !== "undefined" ? window.innerWidth < 1024 : false,
   );
+  const [iconPositions, setIconPositions] = useState(buildDefaultIconPositions);
+  const [draggingIcon, setDraggingIcon] = useState(null); // { id, x, y, snapX, snapY }
+  const iconDragRef = useRef(null);
 
   useEffect(() => {
-    const handleResize = () => setIsMobileLayout(window.innerWidth < 1024);
+    const handleResize = () => {
+      setIsMobileLayout(window.innerWidth < 1024);
+      const metrics = getGridMetrics();
+      setIconPositions((prev) => {
+        const next = {};
+        const occupied = new Set();
+        desktopIcons.forEach((item) => {
+          const p = prev[item.id] || { x: ICON_PAD_X, y: ICON_PAD_Y };
+          let snapped = snapToGrid(p.x, p.y, metrics);
+          if (occupied.has(`${snapped.col},${snapped.row}`)) {
+            for (let c = 0; c < metrics.cols; c++) {
+              let found = false;
+              for (let r = 0; r < metrics.rows; r++) {
+                if (!occupied.has(`${c},${r}`)) {
+                  snapped = {
+                    col: c,
+                    row: r,
+                    x: ICON_PAD_X + c * ICON_CELL_W,
+                    y: ICON_PAD_Y + r * ICON_CELL_H,
+                  };
+                  found = true;
+                  break;
+                }
+              }
+              if (found) break;
+            }
+          }
+          occupied.add(`${snapped.col},${snapped.row}`);
+          next[item.id] = { x: snapped.x, y: snapped.y };
+        });
+        return next;
+      });
+    };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -238,6 +375,94 @@ const Desktop = () => {
     }
   };
 
+  const handleIconPointerDown = (item, e) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    const pos = iconPositions[item.id] || { x: ICON_PAD_X, y: ICON_PAD_Y };
+    iconDragRef.current = {
+      item,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      originX: pos.x,
+      originY: pos.y,
+      moved: false,
+    };
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture errors
+    }
+  };
+
+  const handleIconPointerMove = (e) => {
+    const drag = iconDragRef.current;
+    if (!drag) return;
+    const dx = e.clientX - drag.startClientX;
+    const dy = e.clientY - drag.startClientY;
+
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+
+    const metrics = getGridMetrics();
+    const rawX = Math.max(ICON_PAD_X - 8, Math.min(metrics.maxX + 8, drag.originX + dx));
+    const rawY = Math.max(ICON_PAD_Y - 8, Math.min(metrics.maxY + 8, drag.originY + dy));
+    const snapped = snapToGrid(rawX, rawY, metrics);
+
+    setDraggingIcon({
+      id: drag.item.id,
+      x: rawX,
+      y: rawY,
+      snapX: snapped.x,
+      snapY: snapped.y,
+    });
+  };
+
+  const handleIconPointerUp = (e) => {
+    const drag = iconDragRef.current;
+    if (!drag) return;
+    iconDragRef.current = null;
+
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore release errors
+    }
+
+    if (!drag.moved) {
+      setDraggingIcon(null);
+      handleIconTap(drag.item);
+      return;
+    }
+
+    const dx = e.clientX - drag.startClientX;
+    const dy = e.clientY - drag.startClientY;
+    const metrics = getGridMetrics();
+    const target = snapToGrid(drag.originX + dx, drag.originY + dy, metrics);
+
+    setIconPositions((prev) => {
+      const next = { ...prev };
+      // If another icon sits in the target cell, cleanly swap positions
+      const occupantId = Object.keys(prev).find(
+        (k) =>
+          k !== drag.item.id &&
+          Math.abs(prev[k].x - target.x) < 4 &&
+          Math.abs(prev[k].y - target.y) < 4,
+      );
+      if (occupantId) {
+        next[occupantId] = { x: drag.originX, y: drag.originY };
+      }
+      next[drag.item.id] = { x: target.x, y: target.y };
+      try {
+        localStorage.setItem(ICON_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+
+    setDraggingIcon(null);
+  };
+
   // Dedicated aesthetic Android Phone OS on mobile/tablet (< 1024px) — zero desktop layout!
   if (isMobileLayout) {
     return (
@@ -321,24 +546,64 @@ const Desktop = () => {
           activeWindowTitle={activeWinObj ? activeWinObj.title : null}
           onOpenWindow={handleOpenWindow}
           openWindows={windows}
+          wallpaper={currentWallpaper}
         />
 
-        {/* Desktop Medium Icon Grid (auto-wraps columns safely above dock) */}
-        <div className="flex-1 min-h-0 px-4 pt-4 pb-24 flex flex-col flex-wrap content-start items-start gap-2.5 overflow-hidden">
+        {/* Draggable Desktop Icon Field (grid-snapping, swap-on-drop, persisted) */}
+        <div className="flex-1 min-h-0 relative overflow-hidden">
+          {/* Subtle Liquid Glass Drop-Target Ghost Slot while dragging */}
+          {draggingIcon && (
+            <div
+              aria-hidden="true"
+              style={{
+                left: `${draggingIcon.snapX}px`,
+                top: `${draggingIcon.snapY}px`,
+              }}
+              className="pointer-events-none absolute w-20 h-[82px] rounded-2xl border border-dashed border-[#ff858f]/55 bg-white/[0.06] backdrop-blur-md shadow-[0_0_20px_rgba(255,77,90,0.18)] transition-all duration-100"
+            />
+          )}
+
           {desktopIcons.map((item) => {
             const Icon = item.icon;
+            const isDragging = draggingIcon?.id === item.id;
+            const pos = isDragging
+              ? { x: draggingIcon.x, y: draggingIcon.y }
+              : iconPositions[item.id] || { x: ICON_PAD_X, y: ICON_PAD_Y };
+
             return (
               <div
                 key={item.id}
-                onClick={() => handleIconTap(item)}
-                className="group w-20 shrink-0 flex flex-col items-center gap-1 p-1.5 rounded-xl hover:bg-[#1a1a24]/65 hover:backdrop-blur-md border border-transparent hover:border-[#ff4d5a]/30 transition-all duration-200 cursor-pointer text-center"
+                onPointerDown={(e) => handleIconPointerDown(item, e)}
+                onPointerMove={handleIconPointerMove}
+                onPointerUp={handleIconPointerUp}
+                onPointerCancel={handleIconPointerUp}
+                style={{
+                  left: `${pos.x}px`,
+                  top: `${pos.y}px`,
+                }}
+                className={`group absolute w-20 touch-none flex flex-col items-center gap-1.5 p-1.5 rounded-2xl border text-center select-none ${
+                  isDragging
+                    ? "z-30 cursor-grabbing scale-106 bg-white/[0.10] border-white/25 backdrop-blur-md shadow-2xl transition-none"
+                    : "z-10 cursor-grab border-transparent hover:bg-white/[0.06] hover:backdrop-blur-md hover:border-white/14 transition-[left,top,background-color,border-color,transform] duration-200 ease-out"
+                }`}
               >
                 <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center border shadow-md group-hover:scale-108 group-hover:-translate-y-0.5 transition-all duration-200 ${item.tile}`}
+                  className={`relative w-12 h-12 rounded-[16px] liquid-glass-icon flex items-center justify-center overflow-hidden transition-transform duration-200 ${
+                    isDragging
+                      ? "scale-105 ring-1 ring-[#ff858f]/55"
+                      : "group-hover:scale-108 group-hover:-translate-y-0.5"
+                  } ${item.tile}`}
                 >
-                  <Icon className="w-5 h-5" />
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${item.tint}`}
+                  />
+                  <Icon
+                    className="relative z-10 w-5 h-5 drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                    strokeWidth={2}
+                  />
                 </div>
-                <span className="text-slate-100 text-[11px] leading-tight font-medium group-hover:text-[#ff858f] drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.9)] truncate w-full">
+                <span className="text-slate-100 text-[11px] leading-tight font-medium group-hover:text-[#ffd1dc] drop-shadow-[0_1.5px_3px_rgba(0,0,0,0.9)] truncate w-full pointer-events-none">
                   {item.name}
                 </span>
               </div>
@@ -357,6 +622,7 @@ const Desktop = () => {
             isMaximized={win.isMaximized}
             isActive={activeWindowId === win.id}
             isMobile={false}
+            wallpaper={currentWallpaper}
             zIndex={win.zIndex}
             defaultSize={win.defaultSize}
             onClose={handleCloseWindow}

@@ -12,34 +12,38 @@ const BottomNav = ({ openWindows, onOpenWindow, activeWindowId }) => {
       id: "about",
       title: "About Me",
       Icon: User,
-      badge: "bg-gradient-to-br from-[#ff5e6c] to-[#e63950] text-white",
+      iconColor: "text-[#ff858f]",
+      tint: "from-[#ff5e6c]/35 via-[#e63950]/16 to-transparent",
     },
     {
       id: "projects",
       title: "Projects Explorer",
       Icon: Folder,
-      badge: "bg-gradient-to-br from-[#ff4d5a] to-[#c81d3d] text-white",
+      iconColor: "text-[#ff9aa4]",
+      tint: "from-[#ff4d5a]/32 via-[#c81d3d]/16 to-transparent",
     },
     {
       id: "contact",
       title: "Terminal (contact.sh)",
       Icon: Terminal,
-      badge: "bg-gradient-to-br from-[#38bdf8] to-[#0284c7] text-white",
+      iconColor: "text-[#7dd3fc]",
+      tint: "from-[#38bdf8]/32 via-[#0284c7]/14 to-transparent",
     },
     {
       id: "flappy",
       title: "Flappy Moe Arcade",
       Icon: Gamepad2,
-      badge: "bg-gradient-to-br from-[#a855f7] to-[#7e22ce] text-white",
+      iconColor: "text-[#f9a8d4]",
+      tint: "from-[#a855f7]/32 via-[#f472b6]/16 to-transparent",
     },
   ];
 
   return (
-    <div className="absolute h-14 max-w-[calc(100vw-24px)] px-3 sm:px-4 py-2 backdrop-blur-2xl bg-[#181822]/92 border border-white/12 z-[90] bottom-4 left-1/2 -translate-x-1/2 rounded-full flex justify-center items-center gap-2 sm:gap-3.5 shadow-[0_16px_42px_rgba(0,0,0,0.7)]">
-      {/* App Launcher Icons (Moe Rounded Pill Dock) */}
+    <div className="absolute h-14 max-w-[calc(100vw-24px)] px-3 sm:px-4 py-2 liquid-glass-window z-[90] bottom-4 left-1/2 -translate-x-1/2 rounded-full flex justify-center items-center gap-2 sm:gap-3.5">
+      {/* App Launcher Icons (Liquid Glass Capsules) */}
       <div className="flex items-center gap-2.5 md:gap-3 pr-3 border-r border-white/12">
         {appItems.map((item) => {
-          const { id, title, badge } = item;
+          const { id, title, iconColor, tint } = item;
           const active = activeWindowId === id && !isAppMinimized(id);
           const open = isAppOpen(id);
           const minimized = isAppMinimized(id);
@@ -50,19 +54,23 @@ const BottomNav = ({ openWindows, onOpenWindow, activeWindowId }) => {
               type="button"
               onClick={() => onOpenWindow(id)}
               title={title}
-              className={`relative group w-10 h-10 rounded-full flex! items-center justify-center transition-all duration-300 hover:scale-120 hover:-translate-y-1.5 cursor-pointer ${badge} ${
+              className={`relative group w-10 h-10 rounded-full liquid-glass-icon overflow-visible flex! items-center justify-center transition-all duration-300 hover:scale-115 hover:-translate-y-1.5 cursor-pointer ${iconColor} ${
                 active
-                  ? "ring-2 ring-white/80 shadow-[0_0_16px_rgba(255,77,90,0.55)]"
-                  : "opacity-90 hover:opacity-100 shadow-md"
+                  ? "ring-1 ring-white/55 shadow-[0_0_16px_rgba(255,77,90,0.45)]"
+                  : "opacity-92 hover:opacity-100"
               }`}
             >
-              <item.Icon className="w-5 h-5 transition-transform duration-200 group-hover:scale-105" />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br ${tint}`}
+              />
+              <item.Icon className="relative z-10 w-[18px] h-[18px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.5)] transition-transform duration-200 group-hover:scale-105" />
               {open && (
                 <span
                   className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full transition-all duration-300 ${
                     minimized
                       ? "w-1.5 h-1.5 bg-slate-400"
-                      : "w-3.5 h-1 bg-[#ff4d5a] shadow-[0_0_8px_#ff4d5a]"
+                      : "w-3.5 h-1 bg-[#ff5e6c] shadow-[0_0_8px_#ff4d5a]"
                   }`}
                 />
               )}
@@ -71,36 +79,48 @@ const BottomNav = ({ openWindows, onOpenWindow, activeWindowId }) => {
         })}
       </div>
 
-      {/* Social Links */}
+      {/* Social Links (Liquid Glass Capsules) */}
       <div className="flex items-center gap-2 md:gap-2.5">
         <a
           href="https://github.com/alabhyamobar"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-9 h-9 rounded-full bg-[#242432] hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 hover:text-white hover:scale-115 hover:-translate-y-1 transition-all duration-200"
+          className="relative w-9 h-9 rounded-full liquid-glass-icon flex items-center justify-center text-slate-100 hover:text-white hover:scale-115 hover:-translate-y-1 transition-all duration-200 overflow-hidden"
           title="GitHub Profile"
         >
-          <FaGithub className="text-lg" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-transparent"
+          />
+          <FaGithub className="relative z-10 text-[17px]" />
         </a>
 
         <a
           href="https://www.linkedin.com/in/alabhya-mobar-8b44b3307/"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-9 h-9 rounded-full bg-[#242432] hover:bg-[#38bdf8]/25 border border-white/10 flex items-center justify-center text-[#38bdf8] hover:scale-115 hover:-translate-y-1 transition-all duration-200"
+          className="relative w-9 h-9 rounded-full liquid-glass-icon flex items-center justify-center text-[#7dd3fc] hover:scale-115 hover:-translate-y-1 transition-all duration-200 overflow-hidden"
           title="LinkedIn Profile"
         >
-          <FaLinkedin className="text-lg" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#38bdf8]/28 via-transparent to-transparent"
+          />
+          <FaLinkedin className="relative z-10 text-[17px]" />
         </a>
 
         <a
           href="https://www.instagram.com/alabhyamobar/"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-9 h-9 rounded-full bg-[#242432] hover:bg-[#ff4d5a]/25 border border-white/10 flex items-center justify-center text-[#fb7185] hover:scale-115 hover:-translate-y-1 transition-all duration-200"
+          className="relative w-9 h-9 rounded-full liquid-glass-icon flex items-center justify-center text-[#f9a8d4] hover:scale-115 hover:-translate-y-1 transition-all duration-200 overflow-hidden"
           title="Instagram Profile"
         >
-          <FaInstagram className="text-lg" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#ff5e6c]/26 via-[#c026d3]/16 to-transparent"
+          />
+          <FaInstagram className="relative z-10 text-[17px]" />
         </a>
       </div>
     </div>

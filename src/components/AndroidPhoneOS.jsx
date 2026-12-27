@@ -52,7 +52,7 @@ const androidApps = [
     headerTitle: "About Alabhya",
     subtitle: "Profile & Skills",
     icon: User,
-    tile: "from-[#ff5e6c] to-[#d92642] text-white border-[#ff9aa4]/45 shadow-[#ff4757]/30",
+    tile: "text-[#ff858f] from-[#ff5e6c]/32 via-[#e63950]/14 to-transparent",
     type: "app",
     pinned: true,
     keywords: "about bio skills mern genai stack experience",
@@ -63,7 +63,7 @@ const androidApps = [
     headerTitle: "Projects",
     subtitle: "Portfolio & Code",
     icon: Folder,
-    tile: "from-[#fb7185] to-[#be123c] text-white border-[#fda4af]/45 shadow-rose-500/30",
+    tile: "text-[#ff9aa4] from-[#ff4d5a]/30 via-[#be123c]/14 to-transparent",
     type: "app",
     pinned: true,
     keywords: "projects work apps portfolio github demo",
@@ -74,7 +74,7 @@ const androidApps = [
     headerTitle: "Termux · contact.sh",
     subtitle: "Interactive Shell",
     icon: Terminal,
-    tile: "from-[#1e2436] to-[#131724] text-[#38bdf8] border-[#38bdf8]/45 shadow-black/50",
+    tile: "text-[#7dd3fc] from-[#38bdf8]/28 via-[#0284c7]/12 to-transparent",
     type: "app",
     pinned: true,
     keywords: "terminal termux contact email shell bash cli",
@@ -85,7 +85,7 @@ const androidApps = [
     headerTitle: "Flappy Moe Arcade",
     subtitle: "Mini Game",
     icon: Gamepad2,
-    tile: "from-[#f43f5e] to-[#9f1239] text-white border-[#fda4af]/45 shadow-rose-600/30",
+    tile: "text-[#f9a8d4] from-[#f472b6]/30 via-[#a855f7]/14 to-transparent",
     type: "app",
     pinned: true,
     keywords: "game play flappy bird arcade moe fun",
@@ -95,7 +95,7 @@ const androidApps = [
     label: "Themes",
     subtitle: "Switch Wallpaper",
     icon: Palette,
-    tile: "from-[#281b2d] to-[#1a1524] text-[#ff7584] border-[#ff5e6c]/40 shadow-black/50",
+    tile: "text-[#fda4af] from-[#fb7185]/26 via-[#ff4d5a]/10 to-transparent",
     type: "theme",
     pinned: false,
     keywords: "themes wallpaper background anime color",
@@ -105,7 +105,7 @@ const androidApps = [
     label: "GitHub",
     subtitle: "Open Source",
     icon: Github,
-    tile: "from-[#222230] to-[#15151f] text-slate-100 border-white/18 shadow-black/50",
+    tile: "text-slate-100 from-white/14 via-slate-300/6 to-transparent",
     type: "link",
     url: "https://github.com/alabhyamobar",
     pinned: false,
@@ -116,7 +116,7 @@ const androidApps = [
     label: "LinkedIn",
     subtitle: "Network",
     icon: Linkedin,
-    tile: "from-[#17283b] to-[#111b2a] text-[#38bdf8] border-[#38bdf8]/40 shadow-black/50",
+    tile: "text-[#7dd3fc] from-[#38bdf8]/26 via-[#0369a1]/12 to-transparent",
     type: "link",
     url: "https://www.linkedin.com/in/alabhya-mobar-8b44b3307/",
     pinned: false,
@@ -127,7 +127,7 @@ const androidApps = [
     label: "Instagram",
     subtitle: "Social",
     icon: Instagram,
-    tile: "from-[#ff5e6c] via-[#e11d48] to-[#9333ea] text-white border-pink-300/40 shadow-pink-500/25",
+    tile: "text-[#f9a8d4] from-[#ff5e6c]/26 via-[#c026d3]/16 to-transparent",
     type: "link",
     url: "https://www.instagram.com/alabhyamobar/",
     pinned: false,
@@ -427,9 +427,13 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                     <ArrowLeft className="w-4 h-4" />
                   </button>
                   <div
-                    className={`w-7 h-7 rounded-xl bg-gradient-to-br border flex items-center justify-center shrink-0 ${activeApp.tile}`}
+                    className={`relative w-7 h-7 rounded-xl liquid-glass-icon overflow-hidden flex items-center justify-center shrink-0 ${activeApp.tile}`}
                   >
-                    <activeApp.icon className="w-3.5 h-3.5" />
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${activeApp.tile}`}
+                    />
+                    <activeApp.icon className="relative z-10 w-3.5 h-3.5" />
                   </div>
                   <div className="min-w-0">
                     <h1 className="text-sm font-semibold text-white truncate leading-tight">
@@ -666,11 +670,18 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                           className="group flex! flex-col items-center gap-1 active:scale-90 transition-transform cursor-pointer"
                         >
                           <div
-                            className={`relative w-[46px] h-[46px] rounded-[16px] bg-gradient-to-br border shadow-lg flex items-center justify-center ${app.tile}`}
+                            className={`relative w-[46px] h-[46px] rounded-[16px] liquid-glass-icon overflow-hidden flex items-center justify-center ${app.tile}`}
                           >
-                            <Icon className="w-[20px] h-[20px]" strokeWidth={2} />
+                            <span
+                              aria-hidden="true"
+                              className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${app.tile}`}
+                            />
+                            <Icon
+                              className="relative z-10 w-[20px] h-[20px] drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                              strokeWidth={2}
+                            />
                             {app.type === "link" && (
-                              <ExternalLink className="w-2.5 h-2.5 absolute top-1 right-1 opacity-70" />
+                              <ExternalLink className="relative z-10 w-2.5 h-2.5 absolute top-1 right-1 opacity-70" />
                             )}
                           </div>
                           <span className="text-[10px] font-medium text-slate-100 leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] truncate w-full text-center">
@@ -698,9 +709,16 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                         className="flex! flex-col items-center justify-center gap-1 active:scale-90 transition-transform cursor-pointer"
                       >
                         <div
-                          className={`w-10 h-10 rounded-[14px] bg-gradient-to-br border shadow-md flex items-center justify-center ${app.tile}`}
+                          className={`relative w-10 h-10 rounded-[14px] liquid-glass-icon overflow-hidden flex items-center justify-center ${app.tile}`}
                         >
-                          <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
+                          <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${app.tile}`}
+                          />
+                          <Icon
+                            className="relative z-10 w-[18px] h-[18px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.45)]"
+                            strokeWidth={2}
+                          />
                         </div>
                         <span
                           className={`h-1 rounded-full transition-all ${
@@ -927,9 +945,13 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                     >
                       <div className="flex items-center justify-between">
                         <div
-                          className={`w-10 h-10 rounded-2xl bg-gradient-to-br border flex items-center justify-center ${app.tile}`}
+                          className={`relative w-10 h-10 rounded-2xl liquid-glass-icon overflow-hidden flex items-center justify-center ${app.tile}`}
                         >
-                          <Icon className="w-5 h-5" />
+                          <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${app.tile}`}
+                          />
+                          <Icon className="relative z-10 w-5 h-5" />
                         </div>
                         <button
                           type="button"

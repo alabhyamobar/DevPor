@@ -24,11 +24,22 @@ const TerminalContact = ({ onOpenWindow, onCycleWallpaper }) => {
   ]);
   const [cmdInput, setCmdInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const terminalEndRef = useRef(null);
+  const scrollContainerRef = useRef(null);
+  const stepInputRef = useRef(null);
 
+  // Scroll strictly within the terminal container itself (never call scrollIntoView, which scrolls ancestor windows!)
   useEffect(() => {
-    terminalEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [history, activeStep, isSubmitting]);
+
+  // Focus active step input without triggering ancestor scroll jumps
+  useEffect(() => {
+    if (activeStep < 3 && !isSubmitting) {
+      stepInputRef.current?.focus({ preventScroll: true });
+    }
+  }, [activeStep, isSubmitting]);
 
   const submitMessage = () => {
     setIsSubmitting(true);
@@ -230,7 +241,10 @@ const TerminalContact = ({ onOpenWindow, onCycleWallpaper }) => {
   };
 
   return (
-    <div className="h-full w-full bg-[#13131c] text-slate-200 font-mono p-4 md:p-6 flex flex-col justify-between overflow-y-auto select-text relative">
+    <div
+      ref={scrollContainerRef}
+      className="h-full min-h-0 w-full bg-transparent text-slate-200 font-mono p-4 md:p-6 flex flex-col justify-between overflow-y-auto select-text relative"
+    >
       <div className="pointer-events-none absolute -top-16 -right-16 w-60 h-60 rounded-full bg-[#ff4757]/10 blur-3xl" />
 
       <div className="relative z-10 space-y-2 mb-4 text-xs md:text-sm">
@@ -318,21 +332,21 @@ const TerminalContact = ({ onOpenWindow, onCycleWallpaper }) => {
                 <label className="text-[#ff8a95] text-xs md:text-sm font-semibold flex items-center gap-1.5">
                   <span className="text-[#38bdf8]">[?]</span> Enter your Name:
                 </label>
-                <div className="flex items-center gap-2 bg-[#1c1c27] border border-white/12 focus-within:border-[#ff4d5a] px-3 py-2 rounded-xl transition-all">
-                  <span className="text-[#ff5e6c] font-bold">&gt;</span>
+                <div className="flex items-center gap-2 liquid-glass-card focus-within:border-[#ff5e6c]/70 px-3 py-2 rounded-xl transition-all">
+                  <span className="text-[#ff5e6c] font-bold shrink-0">&gt;</span>
                   <input
+                    ref={stepInputRef}
                     type="text"
                     value={formData.name}
                     onChange={(e) =>
                       setFormData({ ...formData, name: e.target.value })
                     }
                     placeholder="e.g. Alex Rivera"
-                    className="w-full bg-transparent text-white focus:outline-none text-xs md:text-sm font-mono"
-                    autoFocus
+                    className="w-full min-w-0 bg-transparent text-white focus:outline-none text-xs md:text-sm font-mono"
                   />
                   <button
                     type="submit"
-                    className="text-white hover:bg-[#ff626e] text-xs font-semibold px-3 py-1 rounded-lg bg-[#ff4d5a] flex! items-center gap-1 cursor-pointer transition-colors"
+                    className="text-white hover:bg-[#ff626e] text-xs font-semibold px-3 py-1 rounded-lg bg-[#ff4d5a] flex! items-center gap-1 cursor-pointer transition-colors shrink-0"
                   >
                     Next <CornerDownLeft className="w-3 h-3" />
                   </button>
@@ -345,21 +359,21 @@ const TerminalContact = ({ onOpenWindow, onCycleWallpaper }) => {
                 <label className="text-[#ff8a95] text-xs md:text-sm font-semibold flex items-center gap-1.5">
                   <span className="text-[#38bdf8]">[?]</span> Enter your Email:
                 </label>
-                <div className="flex items-center gap-2 bg-[#1c1c27] border border-white/12 focus-within:border-[#ff4d5a] px-3 py-2 rounded-xl transition-all">
-                  <span className="text-[#ff5e6c] font-bold">&gt;</span>
+                <div className="flex items-center gap-2 liquid-glass-card focus-within:border-[#ff5e6c]/70 px-3 py-2 rounded-xl transition-all">
+                  <span className="text-[#ff5e6c] font-bold shrink-0">&gt;</span>
                   <input
+                    ref={stepInputRef}
                     type="email"
                     value={formData.email}
                     onChange={(e) =>
                       setFormData({ ...formData, email: e.target.value })
                     }
                     placeholder="e.g. alex@studio.dev"
-                    className="w-full bg-transparent text-white focus:outline-none text-xs md:text-sm font-mono"
-                    autoFocus
+                    className="w-full min-w-0 bg-transparent text-white focus:outline-none text-xs md:text-sm font-mono"
                   />
                   <button
                     type="submit"
-                    className="text-white hover:bg-[#ff626e] text-xs font-semibold px-3 py-1 rounded-lg bg-[#ff4d5a] flex! items-center gap-1 cursor-pointer transition-colors"
+                    className="text-white hover:bg-[#ff626e] text-xs font-semibold px-3 py-1 rounded-lg bg-[#ff4d5a] flex! items-center gap-1 cursor-pointer transition-colors shrink-0"
                   >
                     Next <CornerDownLeft className="w-3 h-3" />
                   </button>
@@ -372,8 +386,9 @@ const TerminalContact = ({ onOpenWindow, onCycleWallpaper }) => {
                 <label className="text-[#ff8a95] text-xs md:text-sm font-semibold flex items-center gap-1.5">
                   <span className="text-[#38bdf8]">[?]</span> Enter your Message:
                 </label>
-                <div className="flex flex-col gap-2 bg-[#1c1c27] border border-white/12 focus-within:border-[#ff4d5a] p-3 rounded-xl transition-all">
+                <div className="flex flex-col gap-2 liquid-glass-card focus-within:border-[#ff5e6c]/70 p-3 rounded-xl transition-all">
                   <textarea
+                    ref={stepInputRef}
                     rows={3}
                     value={formData.message}
                     onChange={(e) =>
@@ -381,7 +396,6 @@ const TerminalContact = ({ onOpenWindow, onCycleWallpaper }) => {
                     }
                     placeholder="Type your project inquiry or hello..."
                     className="w-full bg-transparent text-white focus:outline-none text-xs md:text-sm font-mono resize-none"
-                    autoFocus
                   />
                   <div className="flex justify-end">
                     <button
@@ -417,18 +431,19 @@ const TerminalContact = ({ onOpenWindow, onCycleWallpaper }) => {
         )}
 
         <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2 text-xs md:text-sm">
-          <span className="text-[#ff5e6c] font-bold">moe &gt;</span>
+          <span className="text-[#ff5e6c] font-bold whitespace-nowrap shrink-0">
+            moe &gt;
+          </span>
           <input
             type="text"
             value={cmdInput}
             onChange={(e) => setCmdInput(e.target.value)}
             onKeyDown={handleCustomCommand}
             placeholder="Type 'help', 'about', 'projects', 'flappy', 'ls', or 'wallpaper'..."
-            className="w-full bg-transparent text-slate-200 placeholder-slate-500 focus:outline-none font-mono"
+            className="w-full min-w-0 bg-transparent text-slate-200 placeholder-slate-400 focus:outline-none font-mono"
           />
         </div>
       </div>
-      <div ref={terminalEndRef} />
     </div>
   );
 };
