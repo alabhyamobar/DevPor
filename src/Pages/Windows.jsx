@@ -8,8 +8,12 @@ import AndroidBootAndLock from "../components/AndroidBootAndLock";
 const FRAME_W = 1920;
 const FRAME_H = 1080;
 
-// Exact inner monitor screen bounds on hero/scroll/frame_0120.webp
-const DESKTOP_SCREEN = { x0: 90, y0: 0, x1: 1802, y1: 1080 };
+// Exact measured inner monitor screen bounding box on hero/scroll/frame_0120.webp (1920x1080)
+const DESKTOP_SCREEN = { x0: 89.04, y0: 0, x1: 1799.54, y1: 1080 };
+
+// Pixel-exact 5-point inner monitor contour (hugs slanted top-left bezel & left/right inner bezels with zero overflow)
+const DESKTOP_MONITOR_CLIP_PATH =
+  "polygon(0.000% 1.278%, 27.742% 0.000%, 99.909% 0.000%, 100.000% 100.000%, 0.076% 100.000%)";
 
 // Exact measured inner phone screen bounding box on mobile_webp50/frame_0192.webp
 // (native 1280x720: x=479..806, y=57..654 -> 1920x1080 logical: x=718.5..1209, y=85.5..981)
@@ -33,27 +37,14 @@ const computeScreenRect = (containerEl) => {
   const offsetX = (vw - FRAME_W * scale) / 2;
   const offsetY = (vh - FRAME_H * scale) / 2;
 
-  if (isMobile) {
-    // Keep exact un-clamped projected bounds so MOBILE_PHONE_CLIP_PATH stays 100% pixel-locked to frame_0192.webp
-    const left = offsetX + MOBILE_SCREEN.x0 * scale;
-    const top = offsetY + MOBILE_SCREEN.y0 * scale;
-    const width = (MOBILE_SCREEN.x1 - MOBILE_SCREEN.x0) * scale;
-    const height = (MOBILE_SCREEN.y1 - MOBILE_SCREEN.y0) * scale;
-    return { left, top, width, height, isMobile: true };
-  }
+  const box = isMobile ? MOBILE_SCREEN : DESKTOP_SCREEN;
+  // Keep exact un-clamped projected bounds so clip-path polygons stay 100% pixel-locked across all aspect ratios
+  const left = offsetX + box.x0 * scale;
+  const top = offsetY + box.y0 * scale;
+  const width = (box.x1 - box.x0) * scale;
+  const height = (box.y1 - box.y0) * scale;
 
-  const left = Math.max(0, offsetX + DESKTOP_SCREEN.x0 * scale);
-  const top = Math.max(0, offsetY + DESKTOP_SCREEN.y0 * scale);
-  const right = Math.min(vw, offsetX + DESKTOP_SCREEN.x1 * scale);
-  const bottom = Math.min(vh, offsetY + DESKTOP_SCREEN.y1 * scale);
-
-  return {
-    left,
-    top,
-    width: Math.max(200, right - left),
-    height: Math.max(200, bottom - top),
-    isMobile: false,
-  };
+  return { left, top, width, height, isMobile };
 };
 
 const Windows = ({ show }) => {
@@ -120,13 +111,18 @@ const Windows = ({ show }) => {
 
   if (!show) return null;
 
-  const mobileMaskStyle =
-    rect.isMobile && !isZooming
-      ? {
-          clipPath: MOBILE_PHONE_CLIP_PATH,
-          WebkitClipPath: MOBILE_PHONE_CLIP_PATH,
-        }
-      : {};
+  const activeClipPath = isZooming
+    ? null
+    : rect.isMobile
+      ? MOBILE_PHONE_CLIP_PATH
+      : DESKTOP_MONITOR_CLIP_PATH;
+
+  const screenMaskStyle = activeClipPath
+    ? {
+        clipPath: activeClipPath,
+        WebkitClipPath: activeClipPath,
+      }
+    : {};
 
   return (
     <div
@@ -142,14 +138,14 @@ const Windows = ({ show }) => {
             ? isZooming
               ? "bg-[#12121b] rounded-[28px]"
               : "bg-[#12121b]"
-            : "bg-[#16161f] rounded-[4px] shadow-[inset_0_0_24px_rgba(0,0,0,0.65)]"
+            : "bg-[#16161f] shadow-[inset_0_0_24px_rgba(0,0,0,0.65)]"
         }`}
         style={{
           left: `${rect.left}px`,
           top: `${rect.top}px`,
           width: `${rect.width}px`,
           height: `${rect.height}px`,
-          ...mobileMaskStyle,
+          ...screenMaskStyle,
         }}
       >
         {rect.isMobile ? (
