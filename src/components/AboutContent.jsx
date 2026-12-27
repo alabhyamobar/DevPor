@@ -436,11 +436,10 @@ const AboutContent = () => {
                   key={key}
                   type="button"
                   onClick={() => handleClusterSelect(key)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-mono transition-all cursor-pointer flex! items-center gap-1.5 ${
-                    isSelected
-                      ? "bg-gradient-to-r from-[#ff4d5a] to-[#e11d48] text-white font-semibold shadow-[0_0_18px_rgba(255,77,90,0.4)] border border-[#ff9aa4]/60"
-                      : "liquid-glass-pill text-slate-300 hover:text-white"
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-mono transition-all cursor-pointer flex! items-center gap-1.5 ${isSelected
+                    ? "bg-gradient-to-r from-[#ff4d5a] to-[#e11d48] text-white font-semibold shadow-[0_0_18px_rgba(255,77,90,0.4)] border border-[#ff9aa4]/60"
+                    : "liquid-glass-pill text-slate-300 hover:text-white"
+                    }`}
                 >
                   <span
                     className="w-1.5 h-1.5 rounded-full"
@@ -602,15 +601,14 @@ const AboutContent = () => {
                       left: `${(node.x / 560) * 100}%`,
                       top: `${(node.y / 400) * 100}%`,
                     }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-full border backdrop-blur-xl transition-all duration-250 cursor-pointer flex! items-center gap-1.5 whitespace-nowrap ${
-                      isFocused
-                        ? `${styles.nodeActive} scale-110 z-30`
-                        : isLinked
-                          ? `${styles.nodeIdle} scale-105 z-20 ring-1 ring-white/30`
-                          : inCluster
-                            ? `${styles.nodeIdle} z-10 opacity-90 hover:scale-105`
-                            : `${styles.nodeIdle} z-10 opacity-30 hover:opacity-80`
-                    }`}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-full border backdrop-blur-xl transition-all duration-250 cursor-pointer flex! items-center gap-1.5 whitespace-nowrap ${isFocused
+                      ? `${styles.nodeActive} scale-110 z-30`
+                      : isLinked
+                        ? `${styles.nodeIdle} scale-105 z-20 ring-1 ring-white/30`
+                        : inCluster
+                          ? `${styles.nodeIdle} z-10 opacity-90 hover:scale-105`
+                          : `${styles.nodeIdle} z-10 opacity-30 hover:opacity-80`
+                      }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
                     <span className="text-[10.5px] sm:text-[11px] font-mono font-semibold">

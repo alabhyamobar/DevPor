@@ -17,9 +17,14 @@ const MOBILE_SCROLL_FRAMES = MOBILE_TOTAL_FRAMES - MOBILE_IDLE_FRAMES; // frames
 const IDLE_FPS = 24;
 const IDLE_FRAME_MS = 1000 / IDLE_FPS;
 
-// Second-order damped spring for subtle elastic scroll momentum (zeta ≈ 0.67)
-const SPRING_STIFFNESS = 30;
-const SPRING_DAMPING = 7.4;
+// 3x scroll speed multiplier for brisk, silky-smooth frame animation
+const SCROLL_SPEED = 3;
+const DESKTOP_RUNWAY_PX = Math.round(3600 / SCROLL_SPEED); // 1200px
+const MOBILE_RUNWAY_PX = Math.round(2200 / SCROLL_SPEED); // 733px
+
+// Second-order damped spring tuned for buttery elastic glide at 3x scroll speed (zeta ≈ 0.72)
+const SPRING_STIFFNESS = 22;
+const SPRING_DAMPING = 6.8;
 const FINISH_DAMPING = 2 * Math.sqrt(SPRING_STIFFNESS);
 const MAX_PHYSICS_STEP = 1 / 120;
 
@@ -116,9 +121,9 @@ const Landing = ({ onReady }) => {
     const scrollTotal = isMobileOrTablet
       ? MOBILE_SCROLL_FRAMES
       : DESKTOP_SCROLL_FRAMES;
-    const windowBehind = isMobileOrTablet ? 8 : 14;
-    const windowAhead = isMobileOrTablet ? 14 : 26;
-    const initialReadyScroll = isMobileOrTablet ? 16 : 24;
+    const windowBehind = isMobileOrTablet ? 10 : 18;
+    const windowAhead = isMobileOrTablet ? 22 : 38;
+    const initialReadyScroll = isMobileOrTablet ? 24 : 36;
     const evictMargin = 4;
     const fetchConcurrency = isMobileOrTablet ? 4 : 6;
 
@@ -623,16 +628,21 @@ const Landing = ({ onReady }) => {
   }, [isMobileOrTablet]);
 
   // Once the final frame is locked, keep document height strictly 100dvh with zero extra scroll space
-  const runwayClass = scrollLocked
-    ? "h-[100dvh] overflow-hidden"
-    : isMobileOrTablet
-      ? "h-[calc(100dvh+2200px)]"
-      : "h-[calc(100vh+3600px)]";
+  const runwayStyle = scrollLocked
+    ? undefined
+    : {
+        height: isMobileOrTablet
+          ? `calc(100dvh + ${MOBILE_RUNWAY_PX}px)`
+          : `calc(100vh + ${DESKTOP_RUNWAY_PX}px)`,
+      };
 
   return (
     <div
       ref={wrapperRef}
-      className={`relative w-full bg-[#0b0b12] touch-pan-y ${runwayClass}`}
+      style={runwayStyle}
+      className={`relative w-full bg-[#0b0b12] touch-pan-y ${
+        scrollLocked ? "h-[100dvh] overflow-hidden" : ""
+      }`}
     >
       <canvas
         ref={canvasRef}
