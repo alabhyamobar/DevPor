@@ -642,7 +642,7 @@ const AndroidPhoneOS = ({ wallpapers, wallpaperIdx, onCycleWallpaper }) => {
                       className="cursor-pointer active:opacity-80"
                     >
                       <p className="text-[11.5px] font-bold text-white leading-tight truncate">
-                        {isMuted ? "Audio Muted" : "Lo-Fi Synth"}
+                        {isMuted ? "Audio Muted" : "Snowman"}
                       </p>
                       <p className="text-[9.5px] font-mono text-[#ff9aa4] truncate mt-0.5">
                         Tap · Play Flappy →
