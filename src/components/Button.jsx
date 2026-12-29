@@ -5,8 +5,8 @@ import { Play } from "lucide-react";
 const FRAME_W = 1920;
 const FRAME_H = 1080;
 
-// Desktop: Bottom-right corner inside the monitor screen (inner bezel at x=1800, bottom at y=1080)
-const DESKTOP_ANCHOR = { x: 1708, y: 1024 };
+// Desktop: Bottom-right corner inside the full-screen monitor (after portal zoom frames 121..144)
+const DESKTOP_ANCHOR = { x: 1852, y: 1020 };
 
 // Mobile: Centered inside the smartphone screen right below the green progress bar
 const MOBILE_ANCHOR = { x: 960, y: 768 };

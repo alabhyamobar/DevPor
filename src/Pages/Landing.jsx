@@ -3,12 +3,13 @@ import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { ChevronDown } from "lucide-react";
 import Button from "../components/Button";
+import PortalIDE from "../components/PortalIDE";
 import Windows from "./Windows";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const DESKTOP_IDLE_FRAMES = 24; // devhero.mp4 0.0s - 1.0s at 24fps
-const DESKTOP_SCROLL_FRAMES = 120; // devhero.mp4 1.0s - 6.0s
+const DESKTOP_IDLE_FRAMES = 24; // devhero.mp4 0.0s - 1.0s at 24fps (static camera)
+const DESKTOP_SCROLL_FRAMES = 144; // frames 0001..0120 + 24 seamless monitor portal-zoom frames 0121..0144
 
 const MOBILE_IDLE_FRAMES = 14; // mobile_webp50 frames 1..14 gentle desk bob
 const MOBILE_TOTAL_FRAMES = 192;
@@ -19,7 +20,7 @@ const IDLE_FRAME_MS = 1000 / IDLE_FPS;
 
 // 3x scroll speed multiplier for brisk, silky-smooth frame animation
 const SCROLL_SPEED = 3;
-const DESKTOP_RUNWAY_PX = Math.round(3600 / SCROLL_SPEED); // 1200px
+const DESKTOP_RUNWAY_PX = Math.round(4200 / SCROLL_SPEED); // 1400px across 144 frames
 const MOBILE_RUNWAY_PX = Math.round(2200 / SCROLL_SPEED); // 733px
 
 // Second-order damped spring tuned for buttery elastic glide at 3x scroll speed (zeta ≈ 0.72)
@@ -137,8 +138,8 @@ const Landing = ({ onReady, onProgress }) => {
     const getScrollSrc = (idx) =>
       isMobileOrTablet
         ? `/frames/mobile_webp50/frame_${(MOBILE_IDLE_FRAMES + idx + 1)
-            .toString()
-            .padStart(4, "0")}.webp`
+          .toString()
+          .padStart(4, "0")}.webp`
         : `/frames/hero/scroll/frame_${(idx + 1).toString().padStart(4, "0")}.webp`;
 
     let disposed = false;
@@ -646,18 +647,17 @@ const Landing = ({ onReady, onProgress }) => {
   const runwayStyle = scrollLocked
     ? undefined
     : {
-        height: isMobileOrTablet
-          ? `calc(100dvh + ${MOBILE_RUNWAY_PX}px)`
-          : `calc(100vh + ${DESKTOP_RUNWAY_PX}px)`,
-      };
+      height: isMobileOrTablet
+        ? `calc(100dvh + ${MOBILE_RUNWAY_PX}px)`
+        : `calc(100vh + ${DESKTOP_RUNWAY_PX}px)`,
+    };
 
   return (
     <div
       ref={wrapperRef}
       style={runwayStyle}
-      className={`relative w-full bg-[#0b0b12] touch-pan-y ${
-        scrollLocked ? "h-[100dvh] overflow-hidden" : ""
-      }`}
+      className={`relative w-full bg-[#0b0b12] touch-pan-y ${scrollLocked ? "h-[100dvh] overflow-hidden" : ""
+        }`}
     >
       <canvas
         ref={canvasRef}
@@ -666,11 +666,10 @@ const Landing = ({ onReady, onProgress }) => {
 
       {/* Subtle Scroll / Swipe prompt while in idle loop before first scroll */}
       <div
-        className={`fixed bottom-7 left-1/2 -translate-x-1/2 z-[40] pointer-events-none transition-all duration-500 ${
-          !hasScrolled && !boot
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-3"
-        }`}
+        className={`fixed bottom-7 left-1/2 -translate-x-1/2 z-[40] pointer-events-none transition-all duration-500 ${!hasScrolled && !boot
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-3"
+          }`}
       >
         <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#15151f]/80 backdrop-blur-xl border border-[#ff4d5a]/35 text-[#ffd6de] font-mono text-[11px] tracking-wider shadow-lg">
           <span>{isMobileOrTablet ? "Swipe up to explore" : "Scroll to explore"}</span>
@@ -678,11 +677,19 @@ const Landing = ({ onReady, onProgress }) => {
         </div>
       </div>
 
-      <Button
-        onClick={() => setBoot(true)}
-        show={button && !boot}
-        isMobile={isMobileOrTablet}
-      />
+      {/* Desktop: Crisp VS Code IDE with embedded Code Runner materializes seamlessly inside the monitor */}
+      {!isMobileOrTablet && (
+        <PortalIDE show={button && !boot} onRun={() => setBoot(true)} />
+      )}
+
+      {/* Mobile: Floating 3D crater Tap-to-Execute button inside the smartphone screen */}
+      {isMobileOrTablet && (
+        <Button
+          onClick={() => setBoot(true)}
+          show={button && !boot}
+          isMobile
+        />
+      )}
 
       {boot && <Windows show={boot} />}
     </div>

@@ -12,17 +12,18 @@ const RouteTransition = ({ children }) => {
     const el = contentRef.current;
     if (!el) return undefined;
 
-    // Seamless zoom-scale handoff from Enter Desktop into /desktop
+    // Seamless continuous forward portal arrival into /desktop
     if (location.state?.zoomTransition) {
       const tween = gsap.fromTo(
         el,
-        { scale: 1.06, opacity: 0.85 },
+        { scale: 0.93, opacity: 0.35, filter: "blur(5px)" },
         {
           scale: 1,
           opacity: 1,
-          duration: 0.45,
+          filter: "blur(0px)",
+          duration: 0.52,
           ease: "power3.out",
-          clearProps: "transform,opacity",
+          clearProps: "transform,opacity,filter",
         },
       );
       return () => tween.kill();

@@ -8,13 +8,6 @@ import AndroidBootAndLock from "../components/AndroidBootAndLock";
 const FRAME_W = 1920;
 const FRAME_H = 1080;
 
-// Exact measured inner monitor screen bounding box on hero/scroll/frame_0120.webp (1920x1080)
-const DESKTOP_SCREEN = { x0: 89.04, y0: 0, x1: 1799.54, y1: 1080 };
-
-// Pixel-exact 5-point inner monitor contour (hugs slanted top-left bezel & left/right inner bezels with zero overflow)
-const DESKTOP_MONITOR_CLIP_PATH =
-  "polygon(0.000% 1.278%, 27.742% 0.000%, 99.909% 0.000%, 100.000% 100.000%, 0.076% 100.000%)";
-
 // Exact measured inner phone screen bounding box on mobile_webp50/frame_0192.webp
 // (native 1280x720: x=479..806, y=57..654 -> 1920x1080 logical: x=718.5..1209, y=85.5..981)
 const MOBILE_SCREEN = { x0: 718.5, y0: 85.5, x1: 1209, y1: 981 };
@@ -33,18 +26,22 @@ const computeScreenRect = (containerEl) => {
   const vh =
     bounds?.height || window.visualViewport?.height || window.innerHeight;
   const isMobile = window.innerWidth < 1024;
+  if (!isMobile) {
+    // Desktop portal zoom (frames 121..144) already places the user full-bleed inside the monitor screen
+    return { left: 0, top: 0, width: vw, height: vh, isMobile: false };
+  }
+
   const scale = Math.max(vw / FRAME_W, vh / FRAME_H);
   const offsetX = (vw - FRAME_W * scale) / 2;
   const offsetY = (vh - FRAME_H * scale) / 2;
 
-  const box = isMobile ? MOBILE_SCREEN : DESKTOP_SCREEN;
-  // Keep exact un-clamped projected bounds so clip-path polygons stay 100% pixel-locked across all aspect ratios
-  const left = offsetX + box.x0 * scale;
-  const top = offsetY + box.y0 * scale;
-  const width = (box.x1 - box.x0) * scale;
-  const height = (box.y1 - box.y0) * scale;
+  // Keep exact un-clamped projected bounds so MOBILE_PHONE_CLIP_PATH stays 100% pixel-locked across all aspect ratios
+  const left = offsetX + MOBILE_SCREEN.x0 * scale;
+  const top = offsetY + MOBILE_SCREEN.y0 * scale;
+  const width = (MOBILE_SCREEN.x1 - MOBILE_SCREEN.x0) * scale;
+  const height = (MOBILE_SCREEN.y1 - MOBILE_SCREEN.y0) * scale;
 
-  return { left, top, width, height, isMobile };
+  return { left, top, width, height, isMobile: true };
 };
 
 const Windows = ({ show }) => {
@@ -94,28 +91,39 @@ const Windows = ({ show }) => {
     const targetW = bounds?.width || window.innerWidth;
     const targetH = bounds?.height || window.innerHeight;
 
-    gsap.to(el, {
-      left: 0,
-      top: 0,
-      width: targetW,
-      height: targetH,
-      borderRadius: 0,
-      scale: rect.isMobile ? 1.04 : 1.06,
-      duration: 0.65,
-      ease: "power3.inOut",
-      onComplete: () => {
-        navigate("/desktop", { state: { zoomTransition: true } });
-      },
-    });
+    if (rect.isMobile) {
+      gsap.to(el, {
+        left: 0,
+        top: 0,
+        width: targetW,
+        height: targetH,
+        borderRadius: 0,
+        scale: 1.04,
+        duration: 0.65,
+        ease: "power3.inOut",
+        onComplete: () => {
+          navigate("/desktop", { state: { zoomTransition: true } });
+        },
+      });
+    } else {
+      // Continuous forward portal zoom straight through into the live desktop (zero hard cuts)
+      gsap.to(el, {
+        scale: 1.18,
+        opacity: 0.15,
+        filter: "blur(6px)",
+        duration: 0.58,
+        ease: "power3.in",
+        onComplete: () => {
+          navigate("/desktop", { state: { zoomTransition: true } });
+        },
+      });
+    }
   };
 
   if (!show) return null;
 
-  const activeClipPath = isZooming
-    ? null
-    : rect.isMobile
-      ? MOBILE_PHONE_CLIP_PATH
-      : DESKTOP_MONITOR_CLIP_PATH;
+  const activeClipPath =
+    rect.isMobile && !isZooming ? MOBILE_PHONE_CLIP_PATH : null;
 
   const screenMaskStyle = activeClipPath
     ? {
@@ -138,7 +146,7 @@ const Windows = ({ show }) => {
             ? isZooming
               ? "bg-[#12121b] rounded-[28px]"
               : "bg-[#12121b]"
-            : "bg-[#16161f] shadow-[inset_0_0_24px_rgba(0,0,0,0.65)]"
+            : "bg-[#16161f] anime-fade-in"
         }`}
         style={{
           left: `${rect.left}px`,
